@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppAcessosRouteImport } from './routes/_app/acessos'
 import { Route as AppUsuariosRouteImport } from './routes/_app/usuarios'
 import { Route as CompartilharTokenRouteImport } from './routes/compartilhar.$token'
@@ -32,15 +33,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppAcessosRoute = AppAcessosRouteImport.update({
-  id: '/_app/acessos',
-  path: '/acessos',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAcessosRoute = AppAcessosRouteImport.update({
+  id: '/acessos',
+  path: '/acessos',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppUsuariosRoute = AppUsuariosRouteImport.update({
-  id: '/_app/usuarios',
+  id: '/usuarios',
   path: '/usuarios',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const CompartilharTokenRoute = CompartilharTokenRouteImport.update({
   id: '/compartilhar/$token',
@@ -48,60 +53,60 @@ const CompartilharTokenRoute = CompartilharTokenRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppDocumentosIndexRoute = AppDocumentosIndexRouteImport.update({
-  id: '/_app/documentos/',
+  id: '/documentos/',
   path: '/documentos/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDocumentosIdRoute = AppDocumentosIdRouteImport.update({
-  id: '/_app/documentos/$id',
+  id: '/documentos/$id',
   path: '/documentos/$id',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDocumentosAcessosRoute = AppDocumentosAcessosRouteImport.update({
-  id: '/_app/documentos/acessos',
+  id: '/documentos/acessos',
   path: '/documentos/acessos',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDocumentosBibliotecaRoute = AppDocumentosBibliotecaRouteImport.update({
-  id: '/_app/documentos/biblioteca',
+  id: '/documentos/biblioteca',
   path: '/documentos/biblioteca',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDocumentosCategoriasRoute = AppDocumentosCategoriasRouteImport.update({
-  id: '/_app/documentos/categorias',
+  id: '/documentos/categorias',
   path: '/documentos/categorias',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDocumentosConfiguracoesRoute =
   AppDocumentosConfiguracoesRouteImport.update({
-    id: '/_app/documentos/configuracoes',
+    id: '/documentos/configuracoes',
     path: '/documentos/configuracoes',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AppRoute,
   } as any)
 const AppDocumentosModelosRoute = AppDocumentosModelosRouteImport.update({
-  id: '/_app/documentos/modelos',
+  id: '/documentos/modelos',
   path: '/documentos/modelos',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDocumentosNovoRoute = AppDocumentosNovoRouteImport.update({
-  id: '/_app/documentos/novo',
+  id: '/documentos/novo',
   path: '/documentos/novo',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDocumentosRelatoriosRoute = AppDocumentosRelatoriosRouteImport.update({
-  id: '/_app/documentos/relatorios',
+  id: '/documentos/relatorios',
   path: '/documentos/relatorios',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDocumentosRetencaoRoute = AppDocumentosRetencaoRouteImport.update({
-  id: '/_app/documentos/retencao',
+  id: '/documentos/retencao',
   path: '/documentos/retencao',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDocumentosWorkflowsRoute = AppDocumentosWorkflowsRouteImport.update({
-  id: '/_app/documentos/workflows',
+  id: '/documentos/workflows',
   path: '/documentos/workflows',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const ApiPublicGedReportsRoute = ApiPublicGedReportsRouteImport.update({
   id: '/api/public/ged-reports',
@@ -155,6 +160,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
   '/_app/acessos': typeof AppAcessosRoute
   '/_app/usuarios': typeof AppUsuariosRoute
   '/compartilhar/$token': typeof CompartilharTokenRoute
@@ -214,6 +220,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/_app'
     | '/_app/acessos'
     | '/_app/usuarios'
     | '/compartilhar/$token'
@@ -234,22 +241,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AppAcessosRoute: typeof AppAcessosRoute
-  AppUsuariosRoute: typeof AppUsuariosRoute
+  AppRoute: typeof AppRouteWithChildren
   CompartilharTokenRoute: typeof CompartilharTokenRoute
-  AppDocumentosIdRoute: typeof AppDocumentosIdRoute
-  AppDocumentosAcessosRoute: typeof AppDocumentosAcessosRoute
-  AppDocumentosBibliotecaRoute: typeof AppDocumentosBibliotecaRoute
-  AppDocumentosCategoriasRoute: typeof AppDocumentosCategoriasRoute
-  AppDocumentosConfiguracoesRoute: typeof AppDocumentosConfiguracoesRoute
-  AppDocumentosModelosRoute: typeof AppDocumentosModelosRoute
-  AppDocumentosNovoRoute: typeof AppDocumentosNovoRoute
-  AppDocumentosRelatoriosRoute: typeof AppDocumentosRelatoriosRoute
-  AppDocumentosRetencaoRoute: typeof AppDocumentosRetencaoRoute
-  AppDocumentosWorkflowsRoute: typeof AppDocumentosWorkflowsRoute
   ApiPublicGedReportsRoute: typeof ApiPublicGedReportsRoute
   ApiPublicGedShareRoute: typeof ApiPublicGedShareRoute
-  AppDocumentosIndexRoute: typeof AppDocumentosIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -261,19 +256,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/acessos': {
       id: '/_app/acessos'
       path: '/acessos'
       fullPath: '/acessos'
       preLoaderRoute: typeof AppAcessosRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/usuarios': {
       id: '/_app/usuarios'
       path: '/usuarios'
       fullPath: '/usuarios'
       preLoaderRoute: typeof AppUsuariosRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/compartilhar/$token': {
       id: '/compartilhar/$token'
@@ -287,77 +289,77 @@ declare module '@tanstack/react-router' {
       path: '/documentos'
       fullPath: '/documentos/'
       preLoaderRoute: typeof AppDocumentosIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/documentos/$id': {
       id: '/_app/documentos/$id'
       path: '/documentos/$id'
       fullPath: '/documentos/$id'
       preLoaderRoute: typeof AppDocumentosIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/documentos/acessos': {
       id: '/_app/documentos/acessos'
       path: '/documentos/acessos'
       fullPath: '/documentos/acessos'
       preLoaderRoute: typeof AppDocumentosAcessosRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/documentos/biblioteca': {
       id: '/_app/documentos/biblioteca'
       path: '/documentos/biblioteca'
       fullPath: '/documentos/biblioteca'
       preLoaderRoute: typeof AppDocumentosBibliotecaRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/documentos/categorias': {
       id: '/_app/documentos/categorias'
       path: '/documentos/categorias'
       fullPath: '/documentos/categorias'
       preLoaderRoute: typeof AppDocumentosCategoriasRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/documentos/configuracoes': {
       id: '/_app/documentos/configuracoes'
       path: '/documentos/configuracoes'
       fullPath: '/documentos/configuracoes'
       preLoaderRoute: typeof AppDocumentosConfiguracoesRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/documentos/modelos': {
       id: '/_app/documentos/modelos'
       path: '/documentos/modelos'
       fullPath: '/documentos/modelos'
       preLoaderRoute: typeof AppDocumentosModelosRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/documentos/novo': {
       id: '/_app/documentos/novo'
       path: '/documentos/novo'
       fullPath: '/documentos/novo'
       preLoaderRoute: typeof AppDocumentosNovoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/documentos/relatorios': {
       id: '/_app/documentos/relatorios'
       path: '/documentos/relatorios'
       fullPath: '/documentos/relatorios'
       preLoaderRoute: typeof AppDocumentosRelatoriosRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/documentos/retencao': {
       id: '/_app/documentos/retencao'
       path: '/documentos/retencao'
       fullPath: '/documentos/retencao'
       preLoaderRoute: typeof AppDocumentosRetencaoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/documentos/workflows': {
       id: '/_app/documentos/workflows'
       path: '/documentos/workflows'
       fullPath: '/documentos/workflows'
       preLoaderRoute: typeof AppDocumentosWorkflowsRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AppRoute
     }
     '/api/public/ged-reports': {
       id: '/api/public/ged-reports'
@@ -376,11 +378,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+interface AppRouteChildren {
+  AppAcessosRoute: typeof AppAcessosRoute
+  AppUsuariosRoute: typeof AppUsuariosRoute
+  AppDocumentosIdRoute: typeof AppDocumentosIdRoute
+  AppDocumentosAcessosRoute: typeof AppDocumentosAcessosRoute
+  AppDocumentosBibliotecaRoute: typeof AppDocumentosBibliotecaRoute
+  AppDocumentosCategoriasRoute: typeof AppDocumentosCategoriasRoute
+  AppDocumentosConfiguracoesRoute: typeof AppDocumentosConfiguracoesRoute
+  AppDocumentosModelosRoute: typeof AppDocumentosModelosRoute
+  AppDocumentosNovoRoute: typeof AppDocumentosNovoRoute
+  AppDocumentosRelatoriosRoute: typeof AppDocumentosRelatoriosRoute
+  AppDocumentosRetencaoRoute: typeof AppDocumentosRetencaoRoute
+  AppDocumentosWorkflowsRoute: typeof AppDocumentosWorkflowsRoute
+  AppDocumentosIndexRoute: typeof AppDocumentosIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
   AppAcessosRoute: AppAcessosRoute,
   AppUsuariosRoute: AppUsuariosRoute,
-  CompartilharTokenRoute: CompartilharTokenRoute,
   AppDocumentosIdRoute: AppDocumentosIdRoute,
   AppDocumentosAcessosRoute: AppDocumentosAcessosRoute,
   AppDocumentosBibliotecaRoute: AppDocumentosBibliotecaRoute,
@@ -391,9 +407,17 @@ const rootRouteChildren: RootRouteChildren = {
   AppDocumentosRelatoriosRoute: AppDocumentosRelatoriosRoute,
   AppDocumentosRetencaoRoute: AppDocumentosRetencaoRoute,
   AppDocumentosWorkflowsRoute: AppDocumentosWorkflowsRoute,
+  AppDocumentosIndexRoute: AppDocumentosIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  CompartilharTokenRoute: CompartilharTokenRoute,
   ApiPublicGedReportsRoute: ApiPublicGedReportsRoute,
   ApiPublicGedShareRoute: ApiPublicGedShareRoute,
-  AppDocumentosIndexRoute: AppDocumentosIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

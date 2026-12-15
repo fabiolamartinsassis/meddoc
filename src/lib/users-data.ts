@@ -20,7 +20,7 @@ export const managedUsersQuery = queryOptions({
       if (result.data.length < 500) break;
     }
     for (let offset = 0; ; offset += 500) {
-      const result = await supabase.from("medges_user_registrations").select("id,email,full_name,cargo,setor,role,active,revoked,linked_user_id").order("id").range(offset, offset + 499);
+      const result = await supabase.from("user_registrations").select("id,email,full_name,cargo,setor,role,active,revoked,linked_user_id").order("id").range(offset, offset + 499);
       if (result.error) throw result.error;
       registrations.push(...result.data);
       if (result.data.length < 500) break;

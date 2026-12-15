@@ -8,24 +8,26 @@ type ReportRow = Record<string, unknown>;
 export const Route = createFileRoute("/api/public/ged-reports")({
   server: { handlers: { POST: async ({ request }) => {
     const denied = await authenticateCronRequest(request); if (denied) return denied;
-    const secret = process.env["MEDGEST_SUPABASE_SERVICE_ROLE_KEY"]; const apiKey = process.env["LOVABLE_API_KEY"];
-    if (!secret || !apiKey) return Response.json({ error: "Serviço não configurado" }, { status: 503 });
+    const apiKey = process.env["LOVABLE_API_KEY"];
+    if (!apiKey) return Response.json({ error: "Serviço não configurado" }, { status: 503 });
     try {
-      const { externalAdmin } = await import("@/lib/ged/server-admin"); const admin = externalAdmin(secret);
+      const { gedAdmin } = await import("@/lib/ged/admin.server"); const admin = await gedAdmin();
       const { data: schedules, error } = await admin.from("ged_report_schedules").select("id,created_by,report_type,frequency,format,recipients,filters,last_sent_at").eq("active", true).limit(200);
       if (error) throw error;
       const due = (schedules as Schedule[] | null)?.filter((s) => scheduleIsDue(s)) ?? [];
+      // Sending needs this project's e-mail domain; without it the route reports the service as not configured.
+      const senderDomain = process.env["MEDDOC_EMAIL_SENDER_DOMAIN"]; if (!senderDomain) return Response.json({ error: "Serviço de e-mail não configurado" }, { status: 503 });
       let delivered = 0; const failures: string[] = [];
       for (const schedule of due) {
         try {
           const rows = await loadReport(admin, schedule);
-          const subject = `MEDGES · Relatório de ${label(schedule.report_type)}`;
+          const subject = `MEDDOC · Relatório de ${label(schedule.report_type)}`;
           const html = reportHtml(schedule, rows); const text = schedule.format === "csv" ? csvText(rows) : stripHtml(html);
           const recipients = schedule.recipients.filter((email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)).slice(0, 20);
           if (!recipients.length) throw new Error("Sem destinatários válidos");
           const { sendLovableEmail } = await import("@lovable.dev/email-js");
           for (const recipient of recipients) {
-            await sendLovableEmail({ to: recipient, from: { name: "MEDGES", address: "noreply@medges.pharmedice.com.br" }, sender_domain: "notify.medges.pharmedice.com.br", subject, html, text, purpose: "transactional", label: "ged-report", idempotency_key: `${schedule.id}-${new Date().toISOString().slice(0, 10)}-${recipient}` }, { apiKey, sendUrl: process.env["LOVABLE_SEND_URL"] });
+            await sendLovableEmail({ to: recipient, from: { name: "MEDDOC", address: `noreply@${senderDomain.replace(/^notify\./, "")}` }, sender_domain: senderDomain, subject, html, text, purpose: "transactional", label: "ged-report", idempotency_key: `${schedule.id}-${new Date().toISOString().slice(0, 10)}-${recipient}` }, { apiKey, sendUrl: process.env["LOVABLE_SEND_URL"] });
           }
           const { error: updateError } = await admin.from("ged_report_schedules").update({ last_sent_at: new Date().toISOString() }).eq("id", schedule.id); if (updateError) throw updateError;
           delivered++;
@@ -36,7 +38,7 @@ export const Route = createFileRoute("/api/public/ged-reports")({
   } } },
 });
 
-type Admin = ReturnType<typeof import("@/lib/ged/server-admin")["externalAdmin"]>;
+type Admin = Awaited<ReturnType<typeof import("@/lib/ged/admin.server")["gedAdmin"]>>;
 // Os envios usam a chave administrativa, então cada linha é filtrada pelo que o autor do agendamento pode ler.
 async function readableIds(admin: Admin, schedule: Schedule, ids: string[]) {
   if (!schedule.created_by || !ids.length) return new Set<string>();
@@ -63,6 +65,6 @@ async function loadReport(admin: Admin, schedule: Schedule): Promise<ReportRow[]
 function label(type: Schedule["report_type"]) { return ({ acervo: "acervo", aprovacoes: "aprovações", auditoria: "auditoria", conformidade: "conformidade" })[type]; }
 function reportHtml(schedule: Schedule, rows: ReportRow[]) {
   const headers = rows.length ? Object.keys(rows[0]!) : ["Resultado"];
-  return `<div style="font-family:Arial,sans-serif;color:#26364D"><h1>MEDGES</h1><h2>Relatório de ${label(schedule.report_type)}</h2><p>Gerado em ${escapeReportHtml(new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}. Formato configurado: ${schedule.format.toUpperCase()}. O conteúdo segue no corpo deste e-mail.</p><table style="border-collapse:collapse;width:100%;font-size:12px"><thead><tr>${headers.map((h) => `<th style="text-align:left;background:#26364D;color:white;padding:8px">${escapeReportHtml(h)}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.slice(0, 100).map((row) => `<tr>${headers.map((h) => `<td style="border:1px solid #ddd;padding:7px">${escapeReportHtml(row[h])}</td>`).join("")}</tr>`).join("") : `<tr><td style="padding:12px">Nenhum registro no período.</td></tr>`}</tbody></table>${rows.length > 100 ? `<p>Exibindo 100 de ${rows.length} registros.</p>` : ""}</div>`;
+  return `<div style="font-family:Arial,sans-serif;color:#26364D"><h1>MEDDOC</h1><h2>Relatório de ${label(schedule.report_type)}</h2><p>Gerado em ${escapeReportHtml(new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}. Formato configurado: ${schedule.format.toUpperCase()}. O conteúdo segue no corpo deste e-mail.</p><table style="border-collapse:collapse;width:100%;font-size:12px"><thead><tr>${headers.map((h) => `<th style="text-align:left;background:#26364D;color:white;padding:8px">${escapeReportHtml(h)}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.slice(0, 100).map((row) => `<tr>${headers.map((h) => `<td style="border:1px solid #ddd;padding:7px">${escapeReportHtml(row[h])}</td>`).join("")}</tr>`).join("") : `<tr><td style="padding:12px">Nenhum registro no período.</td></tr>`}</tbody></table>${rows.length > 100 ? `<p>Exibindo 100 de ${rows.length} registros.</p>` : ""}</div>`;
 }
 function stripHtml(html: string) { return html.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }

@@ -1240,13 +1240,41 @@ export type Database = {
         Returns: undefined
       }
       director_email: { Args: Record<PropertyKey, never>; Returns: string }
+      ged_approve_disposal: { Args: { _document: string }; Returns: undefined }
+      ged_archive_document: { Args: { _document: string }; Returns: undefined }
       ged_can_download: { Args: { _document: string }; Returns: boolean }
       ged_can_edit: { Args: { _document: string }; Returns: boolean }
       ged_can_read: { Args: { _document: string }; Returns: boolean }
       ged_can_share: { Args: { _document: string }; Returns: boolean }
+      ged_cancel_incomplete: { Args: { _version: string }; Returns: undefined }
+      ged_complete_ocr: {
+        Args: {
+          _error: string
+          _status: string
+          _text: string
+          _version: string
+        }
+        Returns: undefined
+      }
+      ged_create_document: { Args: { _input: Json }; Returns: string }
+      ged_create_share: { Args: { _input: Json }; Returns: string }
+      ged_create_version: { Args: { _input: Json }; Returns: string }
+      ged_decide_step: {
+        Args: { _comments: string; _decision: string; _step: string }
+        Returns: undefined
+      }
+      ged_dispose_document: { Args: { _document: string }; Returns: undefined }
+      ged_emit_daily_alerts: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       ged_explicit_permission: {
         Args: { _action: string; _category: string; _uid: string }
         Returns: boolean
+      }
+      ged_finalize_upload: {
+        Args: { _sha256: string; _version: string }
+        Returns: undefined
       }
       ged_global: { Args: { _module: string }; Returns: boolean }
       ged_has_explicit_permission: {
@@ -1255,6 +1283,53 @@ export type Database = {
       }
       ged_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       ged_path_version: { Args: { _name: string }; Returns: string }
+      ged_publish_version: { Args: { _version: string }; Returns: undefined }
+      ged_reassign_step: {
+        Args: { _reason: string; _responsible: string; _step: string }
+        Returns: undefined
+      }
+      ged_report_readable_documents: {
+        Args: { _ids: string[]; _uid: string }
+        Returns: {
+          document_id: string
+        }[]
+      }
+      ged_request_disposal: {
+        Args: { _document: string; _notes: string }
+        Returns: undefined
+      }
+      ged_request_signatures: {
+        Args: { _signers: string[]; _version: string }
+        Returns: undefined
+      }
+      ged_resolve_share: {
+        Args: { _password: string; _token_hash: string }
+        Returns: {
+          allow_download: boolean
+          document_title: string
+          expires_at: string
+          file_name: string
+          file_path: string
+          mime_type: string
+          share_id: string
+          version_number: number
+        }[]
+      }
+      ged_retry_ocr: { Args: { _version: string }; Returns: undefined }
+      ged_revoke_share: { Args: { _share: string }; Returns: undefined }
+      ged_set_legal_hold: {
+        Args: { _document: string; _hold: boolean; _notes: string }
+        Returns: undefined
+      }
+      ged_sign: {
+        Args: { _signer_name: string; _statement: string; _version: string }
+        Returns: undefined
+      }
+      ged_start_workflow: { Args: { _input: Json }; Returns: string }
+      ged_validate_metadata: {
+        Args: { _category: string; _metadata: Json }
+        Returns: undefined
+      }
       ged_version_document: { Args: { _version: string }; Returns: string }
       has_permission: {
         Args: { _module: string; _uid: string }

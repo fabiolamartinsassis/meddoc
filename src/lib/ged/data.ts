@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePermissions } from "@/hooks/use-permissions";
 import type { GedAttribute, GedCategory, GedDocument, GedPerson, GedSettings, GedTemplate, GedVersion } from "./types";
 
-// External MEDGES database. Module tables use the ged_ prefix; generated types stay untouched.
+// Module tables use the ged_ prefix and are typed locally in ./types.
 export const gedDb = supabase as unknown as SupabaseClient;
 export const GED_BUCKET = "ged-documents";
 
@@ -21,7 +21,7 @@ export async function one<T>(promise: PromiseLike<{ data: unknown; error: unknow
   return (await rows<T>(promise))[0] ?? null;
 }
 export function friendlyError(error: unknown) {
-  if (notInstalled(error)) return "O módulo aguarda a instalação do script no banco externo.";
+  if (notInstalled(error)) return "O banco de documentos ainda não está disponível.";
   const e = error as { message?: string; code?: string } | null;
   if (e?.code === "42501") return e.message || "Você não tem permissão para esta ação.";
   return e?.message || "Não foi possível concluir a operação.";
@@ -40,7 +40,7 @@ export const peopleQuery = queryOptions({ queryKey: ["ged", "people"], queryFn: 
 export const DEFAULT_SETTINGS: Omit<GedSettings, "id" | "updated_at"> = {
   notifications_enabled: true, review_alert_days: 30, approval_alert_days: 2, retention_days: 1825,
   auto_disposal: false, watermark_enabled: true, watermark_text: "CÓPIA NÃO CONTROLADA — DOCUMENTO PENDENTE",
-  signature_provider: "interno", storage_provider: "MEDGES", ocr_enabled: true, max_upload_mb: 50,
+  signature_provider: "interno", storage_provider: "MEDDOC", ocr_enabled: true, max_upload_mb: 50,
   allowed_extensions: ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "png", "jpg", "jpeg"], integrations: {},
 };
 export const settingsQuery = queryOptions({ queryKey: ["ged", "settings"], queryFn: async () => one<GedSettings>(gedDb.from("ged_settings").select("*").order("updated_at", { ascending: false }).limit(1)) });

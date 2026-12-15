@@ -19,7 +19,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-const TITLE = "Gestão de Acessos — MEDGES";
+const TITLE = "Gestão de Acessos — MEDDOC";
 const DESC = "Matriz de acessos por perfil: defina o que cada perfil pode usar na plataforma.";
 
 export const Route = createFileRoute("/_app/acessos")({
@@ -47,12 +47,12 @@ function AccessPage() {
   const refresh = () => {
     qc.invalidateQueries({ queryKey: permissionsQuery.queryKey });
   };
-  const valueOf = (role: AppRole, m: PermissionModule) => isLocked(role, m) || (rows.find((r) => r.role === role && r.module === m)?.allowed ?? (m === "documentos_inserir" ? false : defaultAllowed(role, m)));
+  const valueOf = (role: AppRole, m: PermissionModule) => isLocked(role, m) || (rows.find((r) => r.role === role && r.module === m)?.allowed ?? defaultAllowed(role, m));
 
   const toggle = async (role: AppRole, m: PermissionModule, allowed: boolean) => {
-    if (!rules.ready) { toast.error("A edição aguarda a atualização da hierarquia no banco externo."); return; }
+    if (!rules.ready) { toast.error("A edição está indisponível no momento."); return; }
     if (!canEditPermissionRole(roles, role)) { toast.error("Você não pode alterar as permissões deste perfil."); return; }
-    if (!rows.some((r) => r.role === role && r.module === m)) { toast.error("Esta permissão aguarda atualização no banco externo."); return; }
+    if (!rows.some((r) => r.role === role && r.module === m)) { toast.error("Esta permissão ainda não está disponível."); return; }
     const err = permissionChangeError(rows, role, m, allowed);
     if (err) { toast.error(err); return; }
     const key = `${role}:${m}`;
@@ -67,7 +67,7 @@ function AccessPage() {
   };
 
   const restore = async () => {
-    if (!rules.ready) { toast.error("A edição aguarda a atualização da hierarquia no banco externo."); return; }
+    if (!rules.ready) { toast.error("A edição está indisponível no momento."); return; }
     // Liga primeiro e desliga depois, para respeitar a regra do último perfil com Gestão de Acessos.
     const changes = rows.filter((r) => canEditPermissionRole(roles, r.role) && !isLocked(r.role, r.module as PermissionModule) && r.allowed !== defaultAllowed(r.role, r.module as PermissionModule))
       .sort((a, b) => Number(a.allowed) - Number(b.allowed));
@@ -100,15 +100,14 @@ function AccessPage() {
           </AlertDialog>
         }
       />
-      {!rules.ready && <p role="status" className="mb-4 text-sm text-warning">{rules.pending ? "Conferindo as regras de controle de acessos…" : "A edição aguarda a atualização da hierarquia de acessos no banco externo."}</p>}
-      {!rows.some((r) => r.module === "documentos_inserir") && <p role="status" className="mb-4 text-sm text-warning">A permissão de inserir documentos e hiperlinks aguarda atualização no banco externo.</p>}
+      {!rules.ready && <p role="status" className="mb-4 text-sm text-warning">{rules.pending ? "Conferindo as regras de controle de acessos…" : "A edição está indisponível no momento."}</p>}
       <Tabs defaultValue="permissoes"><TabsList className="mb-6 h-auto flex-wrap"><TabsTrigger value="permissoes">Permissões dos módulos</TabsTrigger><TabsTrigger value="auditoria">Trilha de auditoria</TabsTrigger></TabsList>
       <TabsContent value="auditoria"><TrilhaAuditoria /></TabsContent>
       <TabsContent value="permissoes">
       <div className="space-y-8">
       {MODULE_GROUPS.map((group) => <section key={group.title} aria-label={group.title}>
         <h2 className="mb-3 text-lg font-semibold text-primary">{group.title}</h2>
-        <Table className="table-fixed min-w-[1100px]">
+        <div className="overflow-x-auto rounded-md border bg-card"><Table className="table-fixed min-w-[1100px]">
           <TableHeader>
             <TableRow>
               <TableHead className="w-72">Acesso</TableHead>
@@ -143,10 +142,9 @@ function AccessPage() {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
+        </Table></div>
       </section>)}
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">O Gerente de um projeto continua podendo editar e encerrar aquele projeto, qualquer que seja seu perfil.</p>
       </TabsContent>
       </Tabs>
 

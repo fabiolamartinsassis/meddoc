@@ -5,14 +5,14 @@ export const ACOES_AUDITORIA = {
 
 /** Módulos da trilha: cada um agrupa as tabelas auditadas e as páginas correspondentes. */
 export const MODULOS_AUDITORIA = [
-  { key: "projetos", label: "Gestão de Projetos", tables: ["projects", "project_members", "project_tasks", "project_plan_items", "project_risks", "project_resources", "project_documents", "task_updates", "project_closures"], paths: ["/painel", "/projetos", "/relatorios", "/classificacoes", "/pessoas", "/minhas-tarefas", "/tarefas"] },
+  { key: "plataforma", label: "Plataforma", tables: [], paths: [] },
   { key: "documentos", label: "Gestão de Documentos", tables: [], paths: ["/documentos"] },
   { key: "administracao", label: "Administração", tables: ["role_permissions", "profiles", "user_roles"], paths: ["/usuarios", "/acessos"] },
 ] as const;
 export type ModuloAuditoria = (typeof MODULOS_AUDITORIA)[number]["key"];
 
 export function moduloDaPagina(path: string): ModuloAuditoria | null {
-  return MODULOS_AUDITORIA.find((m) => m.paths.some((p) => path === p || path.startsWith(`${p}/`)))?.key ?? null;
+  return MODULOS_AUDITORIA.find((m) => (m.paths as readonly string[]).some((p) => path === p || path.startsWith(`${p}/`)))?.key ?? null;
 }
 export function tabelasDoModulo(key: string): string[] {
   const m = MODULOS_AUDITORIA.find((x) => x.key === key);

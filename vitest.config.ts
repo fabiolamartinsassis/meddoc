@@ -4,6 +4,7 @@ import path from "node:path";
 
 export default defineConfig({
   plugins: [react()],
+  define: { __APP_VERSION__: JSON.stringify("0000.00.00-0000") },
   test: {
     environment: "jsdom",
     globals: true,

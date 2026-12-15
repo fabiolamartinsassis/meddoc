@@ -1,4 +1,4 @@
-import { canManageUserTarget, isCorporateEmail, ROLE_ORDER, type AppRole } from "./access";
+import { canManageUserTarget, DIRECTOR_EMAIL, isCorporateEmail, ROLE_ORDER, type AppRole } from "./access";
 
 export type UserRegistration = { id: string; email: string; full_name: string; cargo?: string; setor?: string; role: AppRole; active: boolean; revoked: boolean; linked_user_id: string | null };
 export type ManagedUser = { id: string | null; registrationId: string | null; email: string; full_name: string; cargo: string; setor: string; role: AppRole; roles: AppRole[]; active: boolean; pending: boolean };
@@ -29,7 +29,7 @@ export function filterManagedUsers(users: ManagedUser[], search: string) {
 }
 
 export function canRemoveManagedUser(user: ManagedUser, actorId: string, actorRoles: AppRole[]) {
-  return user.id !== actorId && user.email.trim().toLowerCase() !== "fabiola@pharmedice.com.br"
+  return user.id !== actorId && user.email.trim().toLowerCase() !== DIRECTOR_EMAIL
     && !user.roles.includes("alta_direcao") && canManageUserTarget(actorRoles, user.roles);
 }
 
@@ -37,6 +37,6 @@ export function userFormError(input: { email: string; full_name: string; role: A
   if (!isCorporateEmail(input.email) || /\s/.test(input.email.trim())) return "Use um e-mail @pharmedice.com.br.";
   if (!input.full_name.trim() || input.full_name.trim().length > 120) return "Informe um nome com até 120 caracteres.";
   if ((input.setor ?? "").trim().length > 120) return "Informe um setor com até 120 caracteres.";
-  if (input.role === "alta_direcao" && (!existingDirector || input.email.trim().toLowerCase() !== "fabiola@pharmedice.com.br")) return "Não é permitido atribuir Diretor.";
+  if (input.role === "alta_direcao" && (!existingDirector || input.email.trim().toLowerCase() !== DIRECTOR_EMAIL)) return "Não é permitido atribuir Diretor.";
   return null;
 }

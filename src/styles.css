@@ -61,6 +61,7 @@
   --color-google-foreground: var(--google-foreground);
   --color-warning: var(--warning);
   --color-brand-cream: var(--brand-cream);
+  --color-brand-identifier: var(--brand-identifier);
   --font-sans: "Neue Haas Grotesk Display Pro", "Neue Haas Grotesk", Arial, "Helvetica Neue", sans-serif;
   --font-display: "Neue Haas Grotesk Display Pro", "Neue Haas Grotesk", Arial, "Helvetica Neue", sans-serif;
   --color-input: var(--input);

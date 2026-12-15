@@ -28,3 +28,15 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## MEDDOC
+- MEDDOC is the Gestão de Documentos module ported from the MEDGES project; all UI text is pt-BR and follows the Pharmédice brand tokens in src/styles.css, because the workspace brandbook requires it.
+- Sign-in is Google only (src/lib/google-sign-in.ts, Supabase Auth). The domain rule is enforced by the handle_new_user trigger and is_corporate() in every policy; the client check in use-auth.tsx is convenience only.
+- App pages live under the pathless src/routes/_app layout, which guards auth client-side and maps each path to a permission module; data is read with the browser client under RLS, which is the real enforcement.
+- Roles live in user_roles (7 app_role values, labels in ROLE_LABELS); feature permissions live in role_permissions and are checked by has_permission() in SQL and can() in src/lib/access.ts. Keep defaultAllowed() equal to the seed, because the UI falls back to it.
+- The Diretor profile belongs to one account: director_email() in SQL and DIRECTOR_EMAIL in access.ts must stay equal.
+- has_role/has_permission are bound to the session user; checks about another user go through internal SECURITY DEFINER helpers (is_director), so nobody can probe other accounts.
+- Users are pre-registered in user_registrations through meddoc_save_user / meddoc_remove_user, so profile and role updates cannot partially succeed.
+- Document module rules: src/lib/ged/AGENTS.md.
+- The sidebar keeps the floating toggle on its right border and the footer with name, e-mail, Sair and __APP_VERSION__ (Brasília build time, defined in vite.config.ts), as the workspace guidelines require.
+

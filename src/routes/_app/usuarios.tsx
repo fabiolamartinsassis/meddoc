@@ -2,10 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { RefreshCw, Save, Trash2 } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
-import { buscarColaboradoresMedrhd } from "@/lib/medrhd/colaboradores.functions";
-import { novosCadastros } from "@/lib/medrhd/sync";
+import { Pencil, Save, Trash2, UserPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { canAssignUserRole, canManageUserTarget, ROLE_LABELS, type AppRole } from "@/lib/access";
 import { managedUsersQuery } from "@/lib/users-data";
@@ -24,10 +21,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 export const Route = createFileRoute("/_app/usuarios")({
   head: () => ({ meta: [
-    { title: "Usuários e permissões — MEDGES" },
-    { name: "description", content: "Cadastro e gestão de usuários, perfis e situação de acesso ao MEDGES." },
-    { property: "og:title", content: "Usuários e permissões — MEDGES" },
-    { property: "og:description", content: "Cadastro e gestão de usuários, perfis e situação de acesso ao MEDGES." },
+    { title: "Usuários e permissões — MEDDOC" },
+    { name: "description", content: "Cadastro e gestão de usuários, perfis e situação de acesso ao MEDDOC." },
+    { property: "og:title", content: "Usuários e permissões — MEDDOC" },
+    { property: "og:description", content: "Cadastro e gestão de usuários, perfis e situação de acesso ao MEDDOC." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -46,8 +43,6 @@ function UsersPage() {
   const [search, setSearch] = useState("");
   const [removing, setRemoving] = useState<ManagedUser | null>(null);
   const [busy, setBusy] = useState(false);
-  const [syncing, setSyncing] = useState(false);
-  const buscarMedrhd = useServerFn(buscarColaboradoresMedrhd);
   if (!permitted) return <p className="text-muted-foreground">Acesso restrito.</p>;
   const shown = filterManagedUsers(people, search);
   const canEditUser = (p: ManagedUser) => !error && canManageUserTarget(roles, p.roles);
@@ -60,35 +55,18 @@ function UsersPage() {
     if (!canAssignUserRole(roles, form.role, form.email)) { toast.error("Não é permitido atribuir este perfil."); return; }
     setBusy(true);
     try {
-      const result = await supabase.rpc("medges_save_user", { _email: form.email.trim().toLowerCase(), _full_name: form.full_name.trim(), _cargo: form.cargo.trim(), _setor: form.setor.trim(), _role: form.role, _active: form.active, ...(form.id ? { _user_id: form.id } : {}), ...(form.registrationId ? { _registration_id: form.registrationId } : {}) });
+      const result = await supabase.rpc("meddoc_save_user", { _email: form.email.trim().toLowerCase(), _full_name: form.full_name.trim(), _cargo: form.cargo.trim(), _setor: form.setor.trim(), _role: form.role, _active: form.active, ...(form.id ? { _user_id: form.id } : {}), ...(form.registrationId ? { _registration_id: form.registrationId } : {}) });
       if (result.error) throw result.error;
       toast.success(form.id || form.registrationId ? "Usuário atualizado" : "Usuário cadastrado");
       setForm(null); refresh();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar o usuário."); }
     finally { setBusy(false); }
   };
-  const sincronizar = async () => {
-    if (syncing) return;
-    setSyncing(true);
-    try {
-      const { colaboradores, error: falha } = await buscarMedrhd();
-      if (falha) { toast.error(falha); return; }
-      const novos = novosCadastros(colaboradores, people.map((p) => p.email));
-      let criados = 0;
-      for (const n of novos) {
-        const r = await supabase.rpc("medges_save_user", { _email: n.email, _full_name: n.full_name, _cargo: n.cargo, _setor: n.setor, _role: n.role, _active: n.active });
-        if (!r.error) criados++;
-      }
-      toast.success(`${colaboradores.length} colaboradores lidos do MEDRHD; ${criados} novos cadastrados.`);
-      refresh();
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível sincronizar."); }
-    finally { setSyncing(false); }
-  };
   const remove = async () => {
     if (!removing || busy || !user || !canRemoveManagedUser(removing, user.id, roles)) return;
     setBusy(true);
     try {
-      const result = await supabase.rpc("medges_remove_user", { _email: removing.email, ...(removing.id ? { _user_id: removing.id } : {}), ...(removing.registrationId ? { _registration_id: removing.registrationId } : {}) });
+      const result = await supabase.rpc("meddoc_remove_user", { _email: removing.email, ...(removing.id ? { _user_id: removing.id } : {}), ...(removing.registrationId ? { _registration_id: removing.registrationId } : {}) });
       if (result.error) throw result.error;
       toast.success("Acesso excluído"); setRemoving(null); refresh();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível excluir o acesso."); }
@@ -96,8 +74,8 @@ function UsersPage() {
   };
 
   return <>
-    <PageHeader title="Usuários e permissões" />
-    <div className="mb-6 flex flex-wrap items-end gap-3"><div className="w-full max-w-sm space-y-1"><Label htmlFor="buscar-usuario">Pesquisar usuário</Label><Input id="buscar-usuario" value={search} onChange={(e) => setSearch(e.target.value)} /></div><Button variant="outline" disabled={syncing || isPending || !!error} onClick={() => void sincronizar()}><RefreshCw className={syncing ? "animate-spin" : ""} />{syncing ? "Buscando no MEDRHD…" : "Buscar colaboradores do MEDRHD"}</Button></div>
+    <PageHeader title="Usuários e permissões" subtitle="Cadastre quem pode entrar no MEDDOC e defina o perfil de cada pessoa." />
+    <div className="mb-6 flex flex-wrap items-end gap-3"><div className="w-full max-w-sm space-y-1"><Label htmlFor="buscar-usuario">Pesquisar usuário</Label><Input id="buscar-usuario" value={search} onChange={(e) => setSearch(e.target.value)} /></div><Button disabled={isPending || !!error} onClick={() => setForm({ id: null, registrationId: null, email: "", full_name: "", cargo: "", setor: "", active: true, role: "colaborador", existingDirector: false })}><UserPlus />Novo usuário</Button></div>
     {isPending && <p role="status" className="mb-4 text-muted-foreground">Carregando usuários…</p>}
     {error && <p role="alert" className="mb-4 text-destructive">Não foi possível carregar os usuários. {error.message}</p>}
     {!isPending && !error && <div className="overflow-x-auto rounded-md border bg-card shadow-soft"><Table>
@@ -106,6 +84,7 @@ function UsersPage() {
         <TableCell className="font-medium">{p.full_name || "—"}</TableCell><TableCell>{p.email}</TableCell><TableCell>{p.setor || "—"}</TableCell><TableCell>{ROLE_LABELS[p.role]}</TableCell>
         <TableCell>{p.pending ? <><span className="block text-muted-foreground">Aguardando primeiro acesso</span>{!p.active && <span className="text-destructive">Inativo</span>}</> : p.active ? "Ativo" : <span className="text-destructive">Inativo</span>}</TableCell>
         <TableCell className="whitespace-nowrap text-right">
+          <Button size="icon" variant="ghost" aria-label={`Editar ${p.full_name || p.email}`} title="Editar" disabled={!canEditUser(p)} onClick={() => edit(p)}><Pencil /></Button>
           <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive" aria-label={`Excluir acesso de ${p.full_name || p.email}`} title="Excluir acesso" disabled={!user || !canRemoveManagedUser(p, user.id, roles)} onClick={() => setRemoving(p)}><Trash2 /></Button>
         </TableCell>
       </TableRow>)}{!shown.length && <TableRow><TableCell colSpan={6} className="py-8 text-center text-muted-foreground">Nenhum usuário encontrado.</TableCell></TableRow>}</TableBody>
@@ -121,6 +100,6 @@ function UsersPage() {
         <div className="flex justify-end gap-2"><Button type="button" variant="outline" disabled={busy} onClick={() => setForm(null)}>Cancelar</Button><Button type="submit" disabled={busy}><Save />{busy ? "Salvando…" : "Salvar"}</Button></div>
       </form>}
     </DialogContent></Dialog>
-    <AlertDialog open={!!removing} onOpenChange={(open) => { if (!open && !busy) setRemoving(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Excluir acesso</AlertDialogTitle><AlertDialogDescription>O acesso de {removing?.full_name || removing?.email} será excluído. Projetos, atribuições e histórico serão preservados.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel><Button variant="destructive" disabled={busy} onClick={() => void remove()}><Trash2 />{busy ? "Excluindo…" : "Excluir"}</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    <AlertDialog open={!!removing} onOpenChange={(open) => { if (!open && !busy) setRemoving(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Excluir acesso</AlertDialogTitle><AlertDialogDescription>O acesso de {removing?.full_name || removing?.email} será excluído. Documentos, aprovações e histórico serão preservados.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel><Button variant="destructive" disabled={busy} onClick={() => void remove()}><Trash2 />{busy ? "Excluindo…" : "Excluir"}</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </>;
 }
