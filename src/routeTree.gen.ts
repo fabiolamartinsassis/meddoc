@@ -10,33 +10,246 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppAcessosRouteImport } from './routes/_app/acessos'
+import { Route as AppUsuariosRouteImport } from './routes/_app/usuarios'
+import { Route as CompartilharTokenRouteImport } from './routes/compartilhar.$token'
+import { Route as AppDocumentosIndexRouteImport } from './routes/_app/documentos.index'
+import { Route as AppDocumentosIdRouteImport } from './routes/_app/documentos.$id'
+import { Route as AppDocumentosAcessosRouteImport } from './routes/_app/documentos.acessos'
+import { Route as AppDocumentosBibliotecaRouteImport } from './routes/_app/documentos.biblioteca'
+import { Route as AppDocumentosCategoriasRouteImport } from './routes/_app/documentos.categorias'
+import { Route as AppDocumentosConfiguracoesRouteImport } from './routes/_app/documentos.configuracoes'
+import { Route as AppDocumentosModelosRouteImport } from './routes/_app/documentos.modelos'
+import { Route as AppDocumentosNovoRouteImport } from './routes/_app/documentos.novo'
+import { Route as AppDocumentosRelatoriosRouteImport } from './routes/_app/documentos.relatorios'
+import { Route as AppDocumentosRetencaoRouteImport } from './routes/_app/documentos.retencao'
+import { Route as AppDocumentosWorkflowsRouteImport } from './routes/_app/documentos.workflows'
+import { Route as ApiPublicGedReportsRouteImport } from './routes/api/public/ged-reports'
+import { Route as ApiPublicGedShareRouteImport } from './routes/api/public/ged-share'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAcessosRoute = AppAcessosRouteImport.update({
+  id: '/_app/acessos',
+  path: '/acessos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppUsuariosRoute = AppUsuariosRouteImport.update({
+  id: '/_app/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompartilharTokenRoute = CompartilharTokenRouteImport.update({
+  id: '/compartilhar/$token',
+  path: '/compartilhar/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDocumentosIndexRoute = AppDocumentosIndexRouteImport.update({
+  id: '/_app/documentos/',
+  path: '/documentos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDocumentosIdRoute = AppDocumentosIdRouteImport.update({
+  id: '/_app/documentos/$id',
+  path: '/documentos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDocumentosAcessosRoute = AppDocumentosAcessosRouteImport.update({
+  id: '/_app/documentos/acessos',
+  path: '/documentos/acessos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDocumentosBibliotecaRoute = AppDocumentosBibliotecaRouteImport.update({
+  id: '/_app/documentos/biblioteca',
+  path: '/documentos/biblioteca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDocumentosCategoriasRoute = AppDocumentosCategoriasRouteImport.update({
+  id: '/_app/documentos/categorias',
+  path: '/documentos/categorias',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDocumentosConfiguracoesRoute =
+  AppDocumentosConfiguracoesRouteImport.update({
+    id: '/_app/documentos/configuracoes',
+    path: '/documentos/configuracoes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AppDocumentosModelosRoute = AppDocumentosModelosRouteImport.update({
+  id: '/_app/documentos/modelos',
+  path: '/documentos/modelos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDocumentosNovoRoute = AppDocumentosNovoRouteImport.update({
+  id: '/_app/documentos/novo',
+  path: '/documentos/novo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDocumentosRelatoriosRoute = AppDocumentosRelatoriosRouteImport.update({
+  id: '/_app/documentos/relatorios',
+  path: '/documentos/relatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDocumentosRetencaoRoute = AppDocumentosRetencaoRouteImport.update({
+  id: '/_app/documentos/retencao',
+  path: '/documentos/retencao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDocumentosWorkflowsRoute = AppDocumentosWorkflowsRouteImport.update({
+  id: '/_app/documentos/workflows',
+  path: '/documentos/workflows',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicGedReportsRoute = ApiPublicGedReportsRouteImport.update({
+  id: '/api/public/ged-reports',
+  path: '/api/public/ged-reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicGedShareRoute = ApiPublicGedShareRouteImport.update({
+  id: '/api/public/ged-share',
+  path: '/api/public/ged-share',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/acessos': typeof AppAcessosRoute
+  '/usuarios': typeof AppUsuariosRoute
+  '/compartilhar/$token': typeof CompartilharTokenRoute
+  '/documentos/$id': typeof AppDocumentosIdRoute
+  '/documentos/acessos': typeof AppDocumentosAcessosRoute
+  '/documentos/biblioteca': typeof AppDocumentosBibliotecaRoute
+  '/documentos/categorias': typeof AppDocumentosCategoriasRoute
+  '/documentos/configuracoes': typeof AppDocumentosConfiguracoesRoute
+  '/documentos/modelos': typeof AppDocumentosModelosRoute
+  '/documentos/novo': typeof AppDocumentosNovoRoute
+  '/documentos/relatorios': typeof AppDocumentosRelatoriosRoute
+  '/documentos/retencao': typeof AppDocumentosRetencaoRoute
+  '/documentos/workflows': typeof AppDocumentosWorkflowsRoute
+  '/api/public/ged-reports': typeof ApiPublicGedReportsRoute
+  '/api/public/ged-share': typeof ApiPublicGedShareRoute
+  '/documentos/': typeof AppDocumentosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/acessos': typeof AppAcessosRoute
+  '/usuarios': typeof AppUsuariosRoute
+  '/compartilhar/$token': typeof CompartilharTokenRoute
+  '/documentos/$id': typeof AppDocumentosIdRoute
+  '/documentos/acessos': typeof AppDocumentosAcessosRoute
+  '/documentos/biblioteca': typeof AppDocumentosBibliotecaRoute
+  '/documentos/categorias': typeof AppDocumentosCategoriasRoute
+  '/documentos/configuracoes': typeof AppDocumentosConfiguracoesRoute
+  '/documentos/modelos': typeof AppDocumentosModelosRoute
+  '/documentos/novo': typeof AppDocumentosNovoRoute
+  '/documentos/relatorios': typeof AppDocumentosRelatoriosRoute
+  '/documentos/retencao': typeof AppDocumentosRetencaoRoute
+  '/documentos/workflows': typeof AppDocumentosWorkflowsRoute
+  '/api/public/ged-reports': typeof ApiPublicGedReportsRoute
+  '/api/public/ged-share': typeof ApiPublicGedShareRoute
+  '/documentos': typeof AppDocumentosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app/acessos': typeof AppAcessosRoute
+  '/_app/usuarios': typeof AppUsuariosRoute
+  '/compartilhar/$token': typeof CompartilharTokenRoute
+  '/_app/documentos/$id': typeof AppDocumentosIdRoute
+  '/_app/documentos/acessos': typeof AppDocumentosAcessosRoute
+  '/_app/documentos/biblioteca': typeof AppDocumentosBibliotecaRoute
+  '/_app/documentos/categorias': typeof AppDocumentosCategoriasRoute
+  '/_app/documentos/configuracoes': typeof AppDocumentosConfiguracoesRoute
+  '/_app/documentos/modelos': typeof AppDocumentosModelosRoute
+  '/_app/documentos/novo': typeof AppDocumentosNovoRoute
+  '/_app/documentos/relatorios': typeof AppDocumentosRelatoriosRoute
+  '/_app/documentos/retencao': typeof AppDocumentosRetencaoRoute
+  '/_app/documentos/workflows': typeof AppDocumentosWorkflowsRoute
+  '/api/public/ged-reports': typeof ApiPublicGedReportsRoute
+  '/api/public/ged-share': typeof ApiPublicGedShareRoute
+  '/_app/documentos/': typeof AppDocumentosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/acessos'
+    | '/usuarios'
+    | '/compartilhar/$token'
+    | '/documentos/$id'
+    | '/documentos/acessos'
+    | '/documentos/biblioteca'
+    | '/documentos/categorias'
+    | '/documentos/configuracoes'
+    | '/documentos/modelos'
+    | '/documentos/novo'
+    | '/documentos/relatorios'
+    | '/documentos/retencao'
+    | '/documentos/workflows'
+    | '/api/public/ged-reports'
+    | '/api/public/ged-share'
+    | '/documentos/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/acessos'
+    | '/usuarios'
+    | '/compartilhar/$token'
+    | '/documentos/$id'
+    | '/documentos/acessos'
+    | '/documentos/biblioteca'
+    | '/documentos/categorias'
+    | '/documentos/configuracoes'
+    | '/documentos/modelos'
+    | '/documentos/novo'
+    | '/documentos/relatorios'
+    | '/documentos/retencao'
+    | '/documentos/workflows'
+    | '/api/public/ged-reports'
+    | '/api/public/ged-share'
+    | '/documentos'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app/acessos'
+    | '/_app/usuarios'
+    | '/compartilhar/$token'
+    | '/_app/documentos/$id'
+    | '/_app/documentos/acessos'
+    | '/_app/documentos/biblioteca'
+    | '/_app/documentos/categorias'
+    | '/_app/documentos/configuracoes'
+    | '/_app/documentos/modelos'
+    | '/_app/documentos/novo'
+    | '/_app/documentos/relatorios'
+    | '/_app/documentos/retencao'
+    | '/_app/documentos/workflows'
+    | '/api/public/ged-reports'
+    | '/api/public/ged-share'
+    | '/_app/documentos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppAcessosRoute: typeof AppAcessosRoute
+  AppUsuariosRoute: typeof AppUsuariosRoute
+  CompartilharTokenRoute: typeof CompartilharTokenRoute
+  AppDocumentosIdRoute: typeof AppDocumentosIdRoute
+  AppDocumentosAcessosRoute: typeof AppDocumentosAcessosRoute
+  AppDocumentosBibliotecaRoute: typeof AppDocumentosBibliotecaRoute
+  AppDocumentosCategoriasRoute: typeof AppDocumentosCategoriasRoute
+  AppDocumentosConfiguracoesRoute: typeof AppDocumentosConfiguracoesRoute
+  AppDocumentosModelosRoute: typeof AppDocumentosModelosRoute
+  AppDocumentosNovoRoute: typeof AppDocumentosNovoRoute
+  AppDocumentosRelatoriosRoute: typeof AppDocumentosRelatoriosRoute
+  AppDocumentosRetencaoRoute: typeof AppDocumentosRetencaoRoute
+  AppDocumentosWorkflowsRoute: typeof AppDocumentosWorkflowsRoute
+  ApiPublicGedReportsRoute: typeof ApiPublicGedReportsRoute
+  ApiPublicGedShareRoute: typeof ApiPublicGedShareRoute
+  AppDocumentosIndexRoute: typeof AppDocumentosIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +261,139 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/acessos': {
+      id: '/_app/acessos'
+      path: '/acessos'
+      fullPath: '/acessos'
+      preLoaderRoute: typeof AppAcessosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/usuarios': {
+      id: '/_app/usuarios'
+      path: '/usuarios'
+      fullPath: '/usuarios'
+      preLoaderRoute: typeof AppUsuariosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compartilhar/$token': {
+      id: '/compartilhar/$token'
+      path: '/compartilhar/$token'
+      fullPath: '/compartilhar/$token'
+      preLoaderRoute: typeof CompartilharTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/': {
+      id: '/_app/documentos/'
+      path: '/documentos'
+      fullPath: '/documentos/'
+      preLoaderRoute: typeof AppDocumentosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/$id': {
+      id: '/_app/documentos/$id'
+      path: '/documentos/$id'
+      fullPath: '/documentos/$id'
+      preLoaderRoute: typeof AppDocumentosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/acessos': {
+      id: '/_app/documentos/acessos'
+      path: '/documentos/acessos'
+      fullPath: '/documentos/acessos'
+      preLoaderRoute: typeof AppDocumentosAcessosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/biblioteca': {
+      id: '/_app/documentos/biblioteca'
+      path: '/documentos/biblioteca'
+      fullPath: '/documentos/biblioteca'
+      preLoaderRoute: typeof AppDocumentosBibliotecaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/categorias': {
+      id: '/_app/documentos/categorias'
+      path: '/documentos/categorias'
+      fullPath: '/documentos/categorias'
+      preLoaderRoute: typeof AppDocumentosCategoriasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/configuracoes': {
+      id: '/_app/documentos/configuracoes'
+      path: '/documentos/configuracoes'
+      fullPath: '/documentos/configuracoes'
+      preLoaderRoute: typeof AppDocumentosConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/modelos': {
+      id: '/_app/documentos/modelos'
+      path: '/documentos/modelos'
+      fullPath: '/documentos/modelos'
+      preLoaderRoute: typeof AppDocumentosModelosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/novo': {
+      id: '/_app/documentos/novo'
+      path: '/documentos/novo'
+      fullPath: '/documentos/novo'
+      preLoaderRoute: typeof AppDocumentosNovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/relatorios': {
+      id: '/_app/documentos/relatorios'
+      path: '/documentos/relatorios'
+      fullPath: '/documentos/relatorios'
+      preLoaderRoute: typeof AppDocumentosRelatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/retencao': {
+      id: '/_app/documentos/retencao'
+      path: '/documentos/retencao'
+      fullPath: '/documentos/retencao'
+      preLoaderRoute: typeof AppDocumentosRetencaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/documentos/workflows': {
+      id: '/_app/documentos/workflows'
+      path: '/documentos/workflows'
+      fullPath: '/documentos/workflows'
+      preLoaderRoute: typeof AppDocumentosWorkflowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ged-reports': {
+      id: '/api/public/ged-reports'
+      path: '/api/public/ged-reports'
+      fullPath: '/api/public/ged-reports'
+      preLoaderRoute: typeof ApiPublicGedReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ged-share': {
+      id: '/api/public/ged-share'
+      path: '/api/public/ged-share'
+      fullPath: '/api/public/ged-share'
+      preLoaderRoute: typeof ApiPublicGedShareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppAcessosRoute: AppAcessosRoute,
+  AppUsuariosRoute: AppUsuariosRoute,
+  CompartilharTokenRoute: CompartilharTokenRoute,
+  AppDocumentosIdRoute: AppDocumentosIdRoute,
+  AppDocumentosAcessosRoute: AppDocumentosAcessosRoute,
+  AppDocumentosBibliotecaRoute: AppDocumentosBibliotecaRoute,
+  AppDocumentosCategoriasRoute: AppDocumentosCategoriasRoute,
+  AppDocumentosConfiguracoesRoute: AppDocumentosConfiguracoesRoute,
+  AppDocumentosModelosRoute: AppDocumentosModelosRoute,
+  AppDocumentosNovoRoute: AppDocumentosNovoRoute,
+  AppDocumentosRelatoriosRoute: AppDocumentosRelatoriosRoute,
+  AppDocumentosRetencaoRoute: AppDocumentosRetencaoRoute,
+  AppDocumentosWorkflowsRoute: AppDocumentosWorkflowsRoute,
+  ApiPublicGedReportsRoute: ApiPublicGedReportsRoute,
+  ApiPublicGedShareRoute: ApiPublicGedShareRoute,
+  AppDocumentosIndexRoute: AppDocumentosIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
