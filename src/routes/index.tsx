@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { GoogleButton } from "@/components/app/GoogleButton";
 import { ALLOWED_DOMAIN } from "@/lib/access";
 import portalLogo from "@/assets/pharmedice-logo-portal.png.asset.json";
-import accessPhoto from "@/assets/pharmedice-acesso.png.asset.json";
+import accessPhoto from "@/assets/meddoc-gestao-documental.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -55,6 +55,8 @@ function LoginPage() {
         className="login-photo"
         src={accessPhoto.url}
         alt=""
+        width={1792}
+        height={1008}
         fetchPriority="high"
       />
       <div className="login-shade" aria-hidden="true" />
