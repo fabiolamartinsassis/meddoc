@@ -5,7 +5,14 @@ export type ProductFields = { produto: string; lote: string; validade: string };
 type Result = { ok: true; fields: ProductFields } | { ok: false; message: string };
 
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const DEFAULT_MODEL = "google/gemini-3.7-flash";
+/** Tried in order; a model the gateway rejects (400/404) falls through to the next one. */
+const FALLBACK_MODELS = [
+  "google/gemini-3.7-flash",
+  "google/gemini-3-flash-preview",
+  "openai/gpt-5.5",
+];
+/** Base64 of a file sent when the browser could not read its text (scanned PDF, photo). About 7.5 MB of file. */
+const MAX_FILE_BASE64 = 10_000_000;
 const MAX_TEXT = 30_000;
 
 const PROMPT = `Você extrai dados de documentos farmacêuticos (certificados de análise, laudos, rótulos, notas fiscais).
@@ -29,9 +36,46 @@ export function normalizeProductFields(raw: unknown): ProductFields {
   };
 }
 
+type FileInput = { name: string; type: string; base64: string };
+type Input = { text: string; file?: FileInput | null };
+type Part =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string } }
+  | { type: "file"; file: { filename: string; file_data: string } };
+
+function validateInput(input: Input): Input {
+  const text = String(input?.text ?? "").slice(0, MAX_TEXT);
+  const f = input?.file;
+  const file =
+    f &&
+    typeof f.base64 === "string" &&
+    f.base64.length <= MAX_FILE_BASE64 &&
+    /^(application\/pdf|image\/(png|jpe?g|webp))$/.test(String(f.type))
+      ? { name: String(f.name).slice(0, 200), type: String(f.type), base64: f.base64 }
+      : null;
+  return { text, file };
+}
+
+function userContent(data: Input): string | Part[] {
+  const text = data.text.trim();
+  if (!data.file) return `Texto do documento:\n\n${text}`;
+  const url = `data:${data.file.type};base64,${data.file.base64}`;
+  const filePart: Part =
+    data.file.type === "application/pdf"
+      ? { type: "file", file: { filename: data.file.name, file_data: url } }
+      : { type: "image_url", image_url: { url } };
+  return [
+    {
+      type: "text",
+      text: text ? `Documento anexo. Texto já extraído:\n\n${text}` : "Leia o documento anexo.",
+    },
+    filePart,
+  ];
+}
+
 export const extractProductFields = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: { text: string }) => ({ text: String(input?.text ?? "").slice(0, MAX_TEXT) }))
+  .validator(validateInput)
   .handler(async ({ data, context }): Promise<Result> => {
     const { data: allowed, error: permissionError } = await context.supabase.rpc("has_permission", {
       _uid: context.userId,
@@ -39,33 +83,53 @@ export const extractProductFields = createServerFn({ method: "POST" })
     });
     if (permissionError || !allowed)
       return { ok: false, message: "Seu perfil não permite cadastrar documentos." };
-    if (!data.text.trim())
-      return { ok: false, message: "Não foi possível ler texto deste arquivo para a IA." };
+    if (!data.text.trim() && !data.file)
+      return { ok: false, message: "não foi possível ler o conteúdo deste formato de arquivo." };
     const apiKey = process.env["LOVABLE_API_KEY"];
-    if (!apiKey) return { ok: false, message: "A IA não está configurada neste ambiente." };
-    try {
-      const response = await fetch(GATEWAY_URL, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: process.env["GED_AI_MODEL"] || DEFAULT_MODEL,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: PROMPT },
-            { role: "user", content: `Texto do documento:\n\n${data.text}` },
-          ],
-        }),
-      });
-      if (response.status === 429)
-        return { ok: false, message: "Muitas solicitações à IA. Tente novamente em instantes." };
-      if (response.status === 402)
-        return { ok: false, message: "Os créditos de IA do projeto se esgotaram." };
-      if (!response.ok) return { ok: false, message: "A IA não respondeu. Tente novamente." };
-      const body = (await response.json()) as { choices?: { message?: { content?: string } }[] };
-      const content = body.choices?.[0]?.message?.content ?? "";
-      const json = content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1);
-      return { ok: true, fields: normalizeProductFields(JSON.parse(json || "{}")) };
-    } catch {
-      return { ok: false, message: "Não foi possível interpretar a resposta da IA." };
+    if (!apiKey)
+      return {
+        ok: false,
+        message: "a IA não está configurada neste ambiente (LOVABLE_API_KEY ausente).",
+      };
+    const configured = process.env["GED_AI_MODEL"];
+    const models = configured
+      ? [configured, ...FALLBACK_MODELS.filter((m) => m !== configured)]
+      : FALLBACK_MODELS;
+    const messages = [
+      { role: "system", content: PROMPT },
+      { role: "user", content: userContent(data) },
+    ];
+    let lastStatus = 0;
+    for (const model of models) {
+      try {
+        const response = await fetch(GATEWAY_URL, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model, messages }),
+        });
+        if (response.status === 429)
+          return { ok: false, message: "muitas solicitações à IA. Tente novamente em instantes." };
+        if (response.status === 402)
+          return { ok: false, message: "os créditos de IA do projeto se esgotaram." };
+        if (!response.ok) {
+          lastStatus = response.status;
+          console.error(
+            `[ged-ai] ${model}: HTTP ${response.status} ${(await response.text()).slice(0, 300)}`,
+          );
+          continue;
+        }
+        const body = (await response.json()) as { choices?: { message?: { content?: string } }[] };
+        const content = body.choices?.[0]?.message?.content ?? "";
+        const json = content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1);
+        return { ok: true, fields: normalizeProductFields(JSON.parse(json || "{}")) };
+      } catch (error) {
+        console.error(`[ged-ai] ${model}:`, error);
+      }
     }
+    return {
+      ok: false,
+      message: lastStatus
+        ? `a IA recusou a solicitação (HTTP ${lastStatus}).`
+        : "a IA não respondeu. Tente novamente.",
+    };
   });

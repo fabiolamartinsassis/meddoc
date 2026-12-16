@@ -16,6 +16,15 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState, Field, InfoNote, ModuleNotice } from "./Common";
 
+/** Scanned PDFs and photos whose text the browser could not read go to the AI as the file itself. */
+async function fileForAi(file: File) {
+  const type = file.type || (/\.pdf$/i.test(file.name) ? "application/pdf" : "");
+  if (!/^(application\/pdf|image\/(png|jpe?g|webp))$/.test(type) || file.size > 7_000_000) return null;
+  const bytes = new Uint8Array(await file.arrayBuffer()); let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { name: file.name, type, base64: btoa(binary) };
+}
+
 export function DocumentForm() {
   const base = useGedBase(); const access = useGedAccess(); const qc = useQueryClient(); const navigate = useNavigate();
   const settings = { ...DEFAULT_SETTINGS, ...base.settings };
@@ -45,20 +54,23 @@ export function DocumentForm() {
   async function extractAll(selected: File[]) {
     const run = ++extractionRun.current;
     setExtracting(selected.map((_, i) => i));
-    let missing = 0;
+    let missing = 0; const reasons: string[] = [];
     for (let index = 0; index < selected.length; index++) {
       if (run !== extractionRun.current) return;
+      const file = selected[index]!;
       try {
-        const { text } = await extractDocumentText(selected[index]!);
-        const result = await extractWithAi({ data: { text } });
+        const text = await extractDocumentText(file).then((r) => r.text, () => "");
+        const result = await extractWithAi({ data: { text, file: text.trim().length < 30 ? await fileForAi(file) : null } });
         if (run !== extractionRun.current) return;
         if (result.ok) setProducts((list) => list.map((p, i) => (i === index ? { produto: p.produto || result.fields.produto, lote: p.lote || result.fields.lote, validade: p.validade || result.fields.validade } : p)));
+        if (!result.ok) reasons.push(`${file.name}: ${result.message}`);
         if (!result.ok || !result.fields.produto || !result.fields.lote || !result.fields.validade) missing++;
-      } catch { missing++; }
+      } catch (error) { missing++; reasons.push(`${file.name}: ${friendlyError(error)}`); }
       if (run === extractionRun.current) setExtracting((list) => list.filter((i) => i !== index));
     }
     if (run !== extractionRun.current) return;
-    if (missing) toast.error(`A IA não encontrou todos os dados em ${missing} arquivo(s). Preencha Produto, Lote e Validade manualmente.`);
+    if (reasons.length) toast.error(`A IA não conseguiu ler ${reasons.length} arquivo(s). ${reasons[0]}`, { duration: 10000 });
+    else if (missing) toast.error(`A IA não encontrou todos os dados em ${missing} arquivo(s). Preencha os campos vazios manualmente.`);
     else toast.success("Produto, Lote e Validade preenchidos pela IA. Confira antes de salvar.");
   }
 
