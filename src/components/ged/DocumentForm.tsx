@@ -16,7 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState, Field, InfoNote, ModuleNotice } from "./Common";
 
-/** Scanned PDFs and photos whose text the browser could not read go to the AI as the file itself. */
+/** PDFs and photos also go to the AI as the file itself, so it can read tables and scanned pages. */
 async function fileForAi(file: File) {
   const type = file.type || (/\.pdf$/i.test(file.name) ? "application/pdf" : "");
   if (!/^(application\/pdf|image\/(png|jpe?g|webp))$/.test(type) || file.size > 7_000_000) return null;
@@ -54,23 +54,24 @@ export function DocumentForm() {
   async function extractAll(selected: File[]) {
     const run = ++extractionRun.current;
     setExtracting(selected.map((_, i) => i));
-    let missing = 0; const reasons: string[] = [];
+    let missing = 0; const reasons: string[] = []; const gaps: string[] = [];
     for (let index = 0; index < selected.length; index++) {
       if (run !== extractionRun.current) return;
       const file = selected[index]!;
       try {
         const text = await extractDocumentText(file).then((r) => r.text, () => "");
-        const result = await extractWithAi({ data: { text, file: text.trim().length < 30 ? await fileForAi(file) : null } });
+        const result = await extractWithAi({ data: { text, file: await fileForAi(file) } });
         if (run !== extractionRun.current) return;
         if (result.ok) setProducts((list) => list.map((p, i) => (i === index ? { produto: p.produto || result.fields.produto, lote: p.lote || result.fields.lote, validade: p.validade || result.fields.validade } : p)));
         if (!result.ok) reasons.push(`${file.name}: ${result.message}`);
-        if (!result.ok || !result.fields.produto || !result.fields.lote || !result.fields.validade) missing++;
+        if (result.ok) { const empty = [!result.fields.produto && "Produto", !result.fields.lote && "Lote", !result.fields.validade && "Validade"].filter(Boolean); if (empty.length) { missing++; gaps.push(`${file.name}: ${empty.join(", ")}`); } }
+        else missing++;
       } catch (error) { missing++; reasons.push(`${file.name}: ${friendlyError(error)}`); }
       if (run === extractionRun.current) setExtracting((list) => list.filter((i) => i !== index));
     }
     if (run !== extractionRun.current) return;
     if (reasons.length) toast.error(`A IA não conseguiu ler ${reasons.length} arquivo(s). ${reasons[0]}`, { duration: 10000 });
-    else if (missing) toast.error(`A IA não encontrou todos os dados em ${missing} arquivo(s). Preencha os campos vazios manualmente.`);
+    else if (missing) toast.error(`A IA não encontrou no documento: ${gaps[0]}${missing > 1 ? ` (e mais ${missing - 1} arquivo(s))` : ""}. Preencha manualmente.`, { duration: 10000 });
     else toast.success("Produto, Lote e Validade preenchidos pela IA. Confira antes de salvar.");
   }
 
