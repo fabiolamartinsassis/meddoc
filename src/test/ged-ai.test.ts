@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeProductFields } from "@/lib/ged/ai.functions";
+import { normalizeProductFields, toIsoDate } from "@/lib/ged/ai.functions";
 import { compareByLote } from "@/lib/ged/logic";
 
 describe("normalizeProductFields", () => {
@@ -13,7 +13,7 @@ describe("normalizeProductFields", () => {
     ).toEqual({ produto: "Dipirona 500 mg", lote: "L2301", validade: "2027-03-31" });
   });
   it("drops invalid dates and non-string values", () => {
-    expect(normalizeProductFields({ produto: 12, lote: null, validade: "03/2027" })).toEqual({
+    expect(normalizeProductFields({ produto: true, lote: null, validade: "sem data" })).toEqual({
       produto: "",
       lote: "",
       validade: "",
@@ -31,5 +31,19 @@ describe("compareByLote", () => {
       { id: "d", lote: "L1", updated_at: "2026-12-16T08:00:00Z" },
     ];
     expect(docs.sort(compareByLote).map((d) => d.id)).toEqual(["d", "c", "a", "b"]);
+  });
+});
+
+describe("leitura da resposta da IA", () => {
+  it("aceita Fórmula como Produto e datas brasileiras", () => {
+    expect(
+      normalizeProductFields({
+        formula: "Minoxidil 5% Solução",
+        lote: 240117,
+        validade: "31/12/2027",
+      }),
+    ).toEqual({ produto: "Minoxidil 5% Solução", lote: "240117", validade: "2027-12-31" });
+    expect(toIsoDate("02/2027")).toBe("2027-02-28");
+    expect(toIsoDate("05-03-27")).toBe("2027-03-05");
   });
 });
