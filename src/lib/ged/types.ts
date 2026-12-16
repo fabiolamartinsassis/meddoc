@@ -21,6 +21,8 @@ export type GedDocument = {
   id: string; title: string; category_id: string; template_id: string | null; author_id: string;
   status: DocumentStatus; confidentiality: Confidentiality; review_date: string | null;
   published_version_id: string | null; created_at: string; updated_at: string; archived_at: string | null;
+  /** Optional until the columns exist in ged_documents. */
+  produto?: string | null; lote?: string | null; validade?: string | null;
 };
 export type GedVersion = {
   id: string; document_id: string; version_number: number; file_path: string; file_name: string;

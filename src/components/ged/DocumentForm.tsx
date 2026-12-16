@@ -1,14 +1,14 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileUp, Loader2, Sparkles, UploadCloud } from "lucide-react";
+import { FileUp, Loader2, UploadCloud } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { gedDb, friendlyError, rpc, useGedAccess, useGedBase, DEFAULT_SETTINGS } from "@/lib/ged/data";
 import { safeFileName, validateFile, validateMetadata } from "@/lib/ged/logic";
 import { cancelIncomplete, finalizeUploadedFile, runOcr } from "@/lib/ged/upload";
 import { extractDocumentText } from "@/lib/ged/ocr";
-import { extractProductFields } from "@/lib/ged/ai.functions";
+import { extractProductFields, type ProductFields } from "@/lib/ged/ai.functions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -22,8 +22,8 @@ export function DocumentForm() {
   const [categoryId, setCategoryId] = useState(""); const [title, setTitle] = useState("");
   const [confidentiality, setConfidentiality] = useState("interno"); const [reviewDate, setReviewDate] = useState("");
   const [files, setFiles] = useState<File[]>([]); const [metadata, setMetadata] = useState<Record<string, unknown>>({});
-  const [produto, setProduto] = useState(""); const [lote, setLote] = useState(""); const [validade, setValidade] = useState(""); const [aiBusy, setAiBusy] = useState(false);
-  const extractWithAi = useServerFn(extractProductFields);
+  const [products, setProducts] = useState<ProductFields[]>([]); const [extracting, setExtracting] = useState<number[]>([]);
+  const extractWithAi = useServerFn(extractProductFields); const extractionRun = useRef(0);
   const [notify, setNotify] = useState(false); const [busy, setBusy] = useState(false); const [progress, setProgress] = useState("");
   const attributes = useMemo(() => base.attributes.filter((a) => a.category_id === categoryId), [base.attributes, categoryId]);
   const category = base.categories.find((c) => c.id === categoryId);
@@ -33,28 +33,41 @@ export function DocumentForm() {
     const selected = Array.from(list ?? []);
     for (const file of selected) { const error = validateFile(file, settings.max_upload_mb, settings.allowed_extensions); if (error) { toast.error(`${file.name}: ${error}`); return; } }
     setFiles(selected); if (selected.length === 1 && !title) setTitle(selected[0]!.name.replace(/\.[^.]+$/, ""));
+    setProducts(selected.map(() => ({ produto: "", lote: "", validade: "" }))); void extractAll(selected);
   }
   function changeCategory(id: string) { setCategoryId(id); setMetadata({}); }
 
-  async function fillWithAi() {
-    const file = files[0]; if (!file || batch) { toast.error("Selecione um arquivo para a IA analisar."); return; }
-    setAiBusy(true);
-    try {
-      const { text } = await extractDocumentText(file, (percent, label) => setProgress(`IA: ${label} (${percent}%)`));
-      setProgress("IA: identificando produto, lote e validade…");
-      const result = await extractWithAi({ data: { text } });
-      if (!result.ok) { toast.error(result.message); return; }
-      const { fields } = result;
-      if (fields.produto) setProduto(fields.produto); if (fields.lote) setLote(fields.lote); if (fields.validade) setValidade(fields.validade);
-      if (fields.produto || fields.lote || fields.validade) toast.success("Campos preenchidos pela IA. Confira antes de salvar.");
-      else toast.error("A IA não encontrou produto, lote ou validade neste documento.");
-    } catch (error) { toast.error(friendlyError(error)); }
-    finally { setAiBusy(false); setProgress(""); }
+  function setProduct(index: number, key: keyof ProductFields, value: string) {
+    setProducts((list) => list.map((p, i) => (i === index ? { ...p, [key]: value } : p)));
+  }
+
+  /** Runs automatically after the files are chosen; one file at a time, and a new selection cancels the old run. */
+  async function extractAll(selected: File[]) {
+    const run = ++extractionRun.current;
+    setExtracting(selected.map((_, i) => i));
+    let missing = 0;
+    for (let index = 0; index < selected.length; index++) {
+      if (run !== extractionRun.current) return;
+      try {
+        const { text } = await extractDocumentText(selected[index]!);
+        const result = await extractWithAi({ data: { text } });
+        if (run !== extractionRun.current) return;
+        if (result.ok) setProducts((list) => list.map((p, i) => (i === index ? { produto: p.produto || result.fields.produto, lote: p.lote || result.fields.lote, validade: p.validade || result.fields.validade } : p)));
+        if (!result.ok || !result.fields.produto || !result.fields.lote || !result.fields.validade) missing++;
+      } catch { missing++; }
+      if (run === extractionRun.current) setExtracting((list) => list.filter((i) => i !== index));
+    }
+    if (run !== extractionRun.current) return;
+    if (missing) toast.error(`A IA não encontrou todos os dados em ${missing} arquivo(s). Preencha Produto, Lote e Validade manualmente.`);
+    else toast.success("Produto, Lote e Validade preenchidos pela IA. Confira antes de salvar.");
   }
 
   async function submit() {
     if (!files.length || !categoryId || (!batch && !title.trim())) { toast.error("Selecione a categoria, o arquivo e informe o título."); return; }
     const errors = validateMetadata(attributes, metadata); if (errors.length) { toast.error(errors[0]); return; }
+    if (extracting.length) { toast.error("Aguarde a IA terminar de ler os arquivos."); return; }
+    const incomplete = files.findIndex((_, i) => !products[i]?.produto.trim() || !products[i]?.lote.trim() || !products[i]?.validade);
+    if (incomplete >= 0) { toast.error(`${files[incomplete]!.name}: Produto, Lote e Validade são obrigatórios.`); return; }
     setBusy(true);
     let firstId: string | null = null;
     try {
@@ -66,7 +79,7 @@ export function DocumentForm() {
           version_id: versionId, category_id: categoryId, title: batch ? file.name.replace(/\.[^.]+$/, "") : title.trim(),
           confidentiality, review_date: reviewDate || null, template_id: category?.template_id ?? null,
           file_path: path, file_name: file.name, mime_type: file.type || null, size_bytes: file.size, metadata, notify_reviewers: notify,
-          ...(batch ? {} : { produto: produto.trim() || null, lote: lote.trim() || null, validade: validade || null }),
+          produto: products[index]!.produto.trim(), lote: products[index]!.lote.trim(), validade: products[index]!.validade,
         } });
         firstId ??= documentId;
         try { await finalizeUploadedFile(versionId, file, path); }
@@ -103,18 +116,22 @@ export function DocumentForm() {
           <label className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed bg-muted/30 p-6 text-center hover:bg-muted/60"><UploadCloud className="mb-2 size-8 text-primary" /><span className="font-medium">Clique para selecionar um ou vários arquivos</span><span className="mt-1 text-xs text-muted-foreground">Cada arquivo terá sua própria versão 1 e identificador.</span><input type="file" multiple className="hidden" onChange={(e) => chooseFiles(e.target.files)} /></label>
         </Field>
         {files.length > 0 && <ul className="mt-3 divide-y rounded-lg border">{files.map((f, i) => <li key={`${f.name}-${i}`} className="flex items-center gap-2 p-3 text-sm"><FileUp className="size-4 text-primary" /><span className="min-w-0 flex-1 truncate">{f.name}</span><span className="text-xs text-muted-foreground">{(f.size / 1024 / 1024).toFixed(2)} MB</span></li>)}</ul>}</div>
-        {!batch && <div className="mt-6 border-t pt-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Dados do produto</h2><Button type="button" variant="outline" size="sm" disabled={busy || aiBusy || files.length !== 1} onClick={fillWithAi} title={files.length !== 1 ? "Selecione o arquivo primeiro" : undefined}>{aiBusy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} {aiBusy ? "Analisando…" : "Extrair com IA"}</Button></div>
-          <div className="grid gap-5 sm:grid-cols-3">
-            <Field label="Produto"><Input value={produto} onChange={(e) => setProduto(e.target.value)} maxLength={250} /></Field>
-            <Field label="Lote"><Input value={lote} onChange={(e) => setLote(e.target.value)} maxLength={250} /></Field>
-            <Field label="Validade"><Input type="date" value={validade} onChange={(e) => setValidade(e.target.value)} /></Field>
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">A IA lê o texto do arquivo selecionado e sugere os valores. Confira antes de salvar.</p>
+        {files.length > 0 && <div className="mt-6 border-t pt-5">
+          <h2 className="mb-1 font-semibold">Dados do produto</h2>
+          <p className="mb-4 text-xs text-muted-foreground">A IA lê cada arquivo automaticamente e preenche os campos. Confira antes de salvar; todos são obrigatórios.</p>
+          <div className="space-y-4">{files.map((f, i) => <div key={`${f.name}-${i}`} className={batch ? "rounded-lg border p-3" : undefined}>
+            {batch && <p className="mb-3 truncate text-sm font-medium">{f.name}</p>}
+            {extracting.includes(i) && <p role="status" className="mb-3 flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" /> IA lendo o documento…</p>}
+            <div className="grid gap-5 sm:grid-cols-3">
+              <Field label="Produto" required><Input value={products[i]?.produto ?? ""} onChange={(e) => setProduct(i, "produto", e.target.value)} maxLength={250} /></Field>
+              <Field label="Lote" required><Input value={products[i]?.lote ?? ""} onChange={(e) => setProduct(i, "lote", e.target.value)} maxLength={250} /></Field>
+              <Field label="Validade" required><Input type="date" value={products[i]?.validade ?? ""} onChange={(e) => setProduct(i, "validade", e.target.value)} /></Field>
+            </div>
+          </div>)}</div>
         </div>}
         <label className="mt-5 flex items-center gap-2 text-sm"><Checkbox checked={notify} onCheckedChange={(v) => setNotify(v === true)} /> Notificar revisores com permissão na categoria</label>
         <InfoNote>O arquivo original será preservado. A publicação exige um fluxo de aprovação; versões pendentes recebem marca d’água na visualização e no download.</InfoNote>
-        <div className="mt-6 flex flex-wrap items-center gap-3"><Button disabled={busy} onClick={submit}>{busy && <Loader2 className="size-4 animate-spin" />} {busy ? "Processando…" : batch ? `Cadastrar ${files.length} documentos` : "Salvar documento"}</Button><Button variant="outline" disabled={busy} onClick={() => history.back()}>Cancelar</Button></div>
+        <div className="mt-6 flex flex-wrap items-center gap-3"><Button disabled={busy || extracting.length > 0} onClick={submit}>{busy && <Loader2 className="size-4 animate-spin" />} {busy ? "Processando…" : batch ? `Cadastrar ${files.length} documentos` : "Salvar documento"}</Button><Button variant="outline" disabled={busy} onClick={() => history.back()}>Cancelar</Button></div>
         {progress && <p role="status" className="mt-3 text-sm text-muted-foreground">{progress}</p>}
       </Card>
     )}

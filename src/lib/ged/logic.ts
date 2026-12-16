@@ -136,3 +136,11 @@ export function newShareToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
+
+/** Sequential order by Lote (natural: L2 before L10); documents without Lote keep the most recent first, after them. */
+export function compareByLote(a: { lote?: string | null; updated_at: string }, b: { lote?: string | null; updated_at: string }) {
+  const la = a.lote?.trim() ?? ""; const lb = b.lote?.trim() ?? "";
+  if (la && lb) return la.localeCompare(lb, "pt-BR", { numeric: true, sensitivity: "base" }) || b.updated_at.localeCompare(a.updated_at);
+  if (la || lb) return la ? -1 : 1;
+  return b.updated_at.localeCompare(a.updated_at);
+}
