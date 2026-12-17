@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Archive, BarChart3, FilePlus2, FileSignature, FileStack, LayoutDashboard, Library, LogOut, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Tags, Users, type LucideIcon } from "lucide-react";
+import { Archive, BarChart3, FilePlus2, FileSignature, FileStack, LayoutDashboard, Library, LogOut, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
 import { AuditoriaNavegacao } from "@/components/acessos/AuditoriaNavegacao";
 import { NotificationBell } from "@/components/app/NotificationBell";
 import { useAuth } from "@/hooks/use-auth";
@@ -12,12 +12,12 @@ export const Route = createFileRoute("/_app")({ component: AppLayout });
 
 // Most specific paths first: the first match decides which permission the page needs.
 const PAGE_MODULE: [string, PermissionModule][] = [
-  ["/usuarios", "usuarios"], ["/acessos", "acessos"],
+  ["/acessos", "acessos"],
   ["/documentos/categorias", "ged_admin"], ["/documentos/acessos", "ged_admin"], ["/documentos/configuracoes", "ged_admin"], ["/documentos/retencao", "ged_admin"],
   ["/documentos/relatorios", "ged_relatorios"], ["/documentos/novo", "ged_criar"], ["/documentos", "ged_ver"],
 ];
 
-type NavItem = { to: "/documentos" | "/documentos/biblioteca" | "/documentos/novo" | "/documentos/workflows" | "/documentos/modelos" | "/documentos/categorias" | "/documentos/acessos" | "/documentos/relatorios" | "/documentos/retencao" | "/documentos/configuracoes" | "/usuarios" | "/acessos"; label: string; icon: LucideIcon; module: PermissionModule; exact?: boolean };
+type NavItem = { to: "/documentos" | "/documentos/biblioteca" | "/documentos/novo" | "/documentos/workflows" | "/documentos/modelos" | "/documentos/categorias" | "/documentos/acessos" | "/documentos/relatorios" | "/documentos/retencao" | "/documentos/configuracoes" | "/acessos"; label: string; icon: LucideIcon; module: PermissionModule; exact?: boolean };
 const NAV: { title: string; items: NavItem[] }[] = [
   { title: "Documentos", items: [
     { to: "/documentos", label: "Painel", icon: LayoutDashboard, module: "ged_ver", exact: true },
@@ -32,7 +32,6 @@ const NAV: { title: string; items: NavItem[] }[] = [
     { to: "/documentos/configuracoes", label: "Configurações", icon: Settings, module: "ged_admin" },
   ] },
   { title: "Administração", items: [
-    { to: "/usuarios", label: "Usuários e permissões", icon: Users, module: "usuarios" },
     { to: "/acessos", label: "Gestão de Acessos", icon: ShieldCheck, module: "acessos" },
   ] },
 ];

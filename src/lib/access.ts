@@ -43,7 +43,6 @@ export const MODULES: { key: PermissionModule; label: string; description: strin
   { key: "ged_aprovar", label: "Documentos: aprovar e assinar", description: "Executa etapas de aprovação e assinaturas quando designado." },
   { key: "ged_relatorios", label: "Documentos: relatórios e auditoria", description: "Consulta indicadores, conformidade e histórico autorizado." },
   { key: "ged_admin", label: "Documentos: administrar", description: "Administra categorias, modelos, grupos, acessos, retenção e configurações." },
-  { key: "usuarios", label: "Usuários e perfis", description: "Edita nome, setor, situação e perfil dos usuários." },
   { key: "acessos", label: "Gestão de Acessos", description: "Abre e altera esta matriz de acessos por perfil." },
 ];
 
