@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppAcessosRouteImport } from './routes/_app/acessos'
 import { Route as CompartilharTokenRouteImport } from './routes/compartilhar.$token'
+import { Route as PortalEntrarRouteImport } from './routes/portal/entrar'
 import { Route as AppDocumentosIndexRouteImport } from './routes/_app/documentos.index'
 import { Route as AppDocumentosIdRouteImport } from './routes/_app/documentos.$id'
 import { Route as AppDocumentosAcessosRouteImport } from './routes/_app/documentos.acessos'
@@ -44,6 +45,11 @@ const AppAcessosRoute = AppAcessosRouteImport.update({
 const CompartilharTokenRoute = CompartilharTokenRouteImport.update({
   id: '/compartilhar/$token',
   path: '/compartilhar/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalEntrarRoute = PortalEntrarRouteImport.update({
+  id: '/portal/entrar',
+  path: '/portal/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppDocumentosIndexRoute = AppDocumentosIndexRouteImport.update({
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acessos': typeof AppAcessosRoute
   '/compartilhar/$token': typeof CompartilharTokenRoute
+  '/portal/entrar': typeof PortalEntrarRoute
   '/documentos/$id': typeof AppDocumentosIdRoute
   '/documentos/acessos': typeof AppDocumentosAcessosRoute
   '/documentos/biblioteca': typeof AppDocumentosBibliotecaRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/acessos': typeof AppAcessosRoute
   '/compartilhar/$token': typeof CompartilharTokenRoute
+  '/portal/entrar': typeof PortalEntrarRoute
   '/documentos/$id': typeof AppDocumentosIdRoute
   '/documentos/acessos': typeof AppDocumentosAcessosRoute
   '/documentos/biblioteca': typeof AppDocumentosBibliotecaRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_app/acessos': typeof AppAcessosRoute
   '/compartilhar/$token': typeof CompartilharTokenRoute
+  '/portal/entrar': typeof PortalEntrarRoute
   '/_app/documentos/$id': typeof AppDocumentosIdRoute
   '/_app/documentos/acessos': typeof AppDocumentosAcessosRoute
   '/_app/documentos/biblioteca': typeof AppDocumentosBibliotecaRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acessos'
     | '/compartilhar/$token'
+    | '/portal/entrar'
     | '/documentos/$id'
     | '/documentos/acessos'
     | '/documentos/biblioteca'
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acessos'
     | '/compartilhar/$token'
+    | '/portal/entrar'
     | '/documentos/$id'
     | '/documentos/acessos'
     | '/documentos/biblioteca'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_app/acessos'
     | '/compartilhar/$token'
+    | '/portal/entrar'
     | '/_app/documentos/$id'
     | '/_app/documentos/acessos'
     | '/_app/documentos/biblioteca'
@@ -231,6 +243,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   CompartilharTokenRoute: typeof CompartilharTokenRoute
+  PortalEntrarRoute: typeof PortalEntrarRoute
   ApiPublicGedReportsRoute: typeof ApiPublicGedReportsRoute
   ApiPublicGedShareRoute: typeof ApiPublicGedShareRoute
 }
@@ -263,6 +276,13 @@ declare module '@tanstack/react-router' {
       path: '/compartilhar/$token'
       fullPath: '/compartilhar/$token'
       preLoaderRoute: typeof CompartilharTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/entrar': {
+      id: '/portal/entrar'
+      path: '/portal/entrar'
+      fullPath: '/portal/entrar'
+      preLoaderRoute: typeof PortalEntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/documentos/': {
@@ -395,6 +415,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   CompartilharTokenRoute: CompartilharTokenRoute,
+  PortalEntrarRoute: PortalEntrarRoute,
   ApiPublicGedReportsRoute: ApiPublicGedReportsRoute,
   ApiPublicGedShareRoute: ApiPublicGedShareRoute,
 }
