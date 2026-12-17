@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppAcessosRouteImport } from './routes/_app/acessos'
-import { Route as AppUsuariosRouteImport } from './routes/_app/usuarios'
 import { Route as CompartilharTokenRouteImport } from './routes/compartilhar.$token'
 import { Route as AppDocumentosIndexRouteImport } from './routes/_app/documentos.index'
 import { Route as AppDocumentosIdRouteImport } from './routes/_app/documentos.$id'
@@ -40,11 +39,6 @@ const AppRoute = AppRouteImport.update({
 const AppAcessosRoute = AppAcessosRouteImport.update({
   id: '/acessos',
   path: '/acessos',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppUsuariosRoute = AppUsuariosRouteImport.update({
-  id: '/usuarios',
-  path: '/usuarios',
   getParentRoute: () => AppRoute,
 } as any)
 const CompartilharTokenRoute = CompartilharTokenRouteImport.update({
@@ -122,7 +116,6 @@ const ApiPublicGedShareRoute = ApiPublicGedShareRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acessos': typeof AppAcessosRoute
-  '/usuarios': typeof AppUsuariosRoute
   '/compartilhar/$token': typeof CompartilharTokenRoute
   '/documentos/$id': typeof AppDocumentosIdRoute
   '/documentos/acessos': typeof AppDocumentosAcessosRoute
@@ -141,7 +134,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/acessos': typeof AppAcessosRoute
-  '/usuarios': typeof AppUsuariosRoute
   '/compartilhar/$token': typeof CompartilharTokenRoute
   '/documentos/$id': typeof AppDocumentosIdRoute
   '/documentos/acessos': typeof AppDocumentosAcessosRoute
@@ -162,7 +154,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_app/acessos': typeof AppAcessosRoute
-  '/_app/usuarios': typeof AppUsuariosRoute
   '/compartilhar/$token': typeof CompartilharTokenRoute
   '/_app/documentos/$id': typeof AppDocumentosIdRoute
   '/_app/documentos/acessos': typeof AppDocumentosAcessosRoute
@@ -183,7 +174,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/acessos'
-    | '/usuarios'
     | '/compartilhar/$token'
     | '/documentos/$id'
     | '/documentos/acessos'
@@ -202,7 +192,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/acessos'
-    | '/usuarios'
     | '/compartilhar/$token'
     | '/documentos/$id'
     | '/documentos/acessos'
@@ -222,7 +211,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/_app/acessos'
-    | '/_app/usuarios'
     | '/compartilhar/$token'
     | '/_app/documentos/$id'
     | '/_app/documentos/acessos'
@@ -268,13 +256,6 @@ declare module '@tanstack/react-router' {
       path: '/acessos'
       fullPath: '/acessos'
       preLoaderRoute: typeof AppAcessosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/usuarios': {
-      id: '/_app/usuarios'
-      path: '/usuarios'
-      fullPath: '/usuarios'
-      preLoaderRoute: typeof AppUsuariosRouteImport
       parentRoute: typeof AppRoute
     }
     '/compartilhar/$token': {
@@ -380,7 +361,6 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAcessosRoute: typeof AppAcessosRoute
-  AppUsuariosRoute: typeof AppUsuariosRoute
   AppDocumentosIdRoute: typeof AppDocumentosIdRoute
   AppDocumentosAcessosRoute: typeof AppDocumentosAcessosRoute
   AppDocumentosBibliotecaRoute: typeof AppDocumentosBibliotecaRoute
@@ -396,7 +376,6 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAcessosRoute: AppAcessosRoute,
-  AppUsuariosRoute: AppUsuariosRoute,
   AppDocumentosIdRoute: AppDocumentosIdRoute,
   AppDocumentosAcessosRoute: AppDocumentosAcessosRoute,
   AppDocumentosBibliotecaRoute: AppDocumentosBibliotecaRoute,
