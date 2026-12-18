@@ -1,10 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { signInWithGoogle } from "@/lib/google-sign-in";
 import { useAuth } from "@/hooks/use-auth";
-import { GoogleButton } from "@/components/app/GoogleButton";
+import { URL_PORTAL } from "@/lib/portal-sso";
 import { ALLOWED_DOMAIN } from "@/lib/access";
 import portalLogo from "@/assets/pharmedice-logo-portal.png.asset.json";
 import accessPhoto from "@/assets/meddoc-gestao-documental.png.asset.json";
@@ -26,7 +25,6 @@ export const Route = createFileRoute("/")({
 function LoginPage() {
   const { user, loading, error } = useAuth();
   const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/documentos" });
@@ -35,19 +33,6 @@ function LoginPage() {
   useEffect(() => {
     if (error) toast.error(error);
   }, [error]);
-
-  const signIn = async () => {
-    setBusy(true);
-    try {
-      const result = await signInWithGoogle(window.location.origin);
-      if (result.error) throw result.error;
-      if (result.data.url) return;
-    } catch (err) {
-      toast.error(err instanceof Error && err.message.includes("navegador bloqueou") ? err.message : "Não foi possível entrar. Tente novamente em instantes.");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <main className="login-page">
@@ -80,13 +65,17 @@ function LoginPage() {
             </div>
             <h2 id="signin-title">Bem-vindo ao MEDDOC</h2>
             <p>
-              Acesse com sua conta corporativa
+              O acesso é feito pelo Portal Pharmédice,
               <br />
-              para continuar.
+              com a sua conta corporativa.
             </p>
-            <div className="mt-[30px]">
-              <GoogleButton onClick={signIn} disabled={busy || loading} />
-            </div>
+            <a
+              href={URL_PORTAL}
+              target="_top"
+              className="mt-[30px] inline-flex h-11 w-full items-center justify-center rounded-md border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] transition-colors hover:bg-[#F2F2F2]"
+            >
+              Entrar pelo Portal Pharmédice
+            </a>
             {error && (
               <p role="alert" className="mt-4 text-sm text-destructive">
                 {error}
