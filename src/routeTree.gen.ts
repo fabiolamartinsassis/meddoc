@@ -26,6 +26,7 @@ import { Route as AppDocumentosRetencaoRouteImport } from './routes/_app/documen
 import { Route as AppDocumentosWorkflowsRouteImport } from './routes/_app/documentos.workflows'
 import { Route as ApiPublicGedReportsRouteImport } from './routes/api/public/ged-reports'
 import { Route as ApiPublicGedShareRouteImport } from './routes/api/public/ged-share'
+import { Route as ApiPublicPortalNotificacoesRouteImport } from './routes/api/public/portal/notificacoes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -112,6 +113,12 @@ const ApiPublicGedShareRoute = ApiPublicGedShareRouteImport.update({
   path: '/api/public/ged-share',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPortalNotificacoesRoute =
+  ApiPublicPortalNotificacoesRouteImport.update({
+    id: '/api/public/portal/notificacoes',
+    path: '/api/public/portal/notificacoes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/api/public/ged-reports': typeof ApiPublicGedReportsRoute
   '/api/public/ged-share': typeof ApiPublicGedShareRoute
   '/documentos/': typeof AppDocumentosIndexRoute
+  '/api/public/portal/notificacoes': typeof ApiPublicPortalNotificacoesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -148,6 +156,7 @@ export interface FileRoutesByTo {
   '/api/public/ged-reports': typeof ApiPublicGedReportsRoute
   '/api/public/ged-share': typeof ApiPublicGedShareRoute
   '/documentos': typeof AppDocumentosIndexRoute
+  '/api/public/portal/notificacoes': typeof ApiPublicPortalNotificacoesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -168,6 +177,7 @@ export interface FileRoutesById {
   '/api/public/ged-reports': typeof ApiPublicGedReportsRoute
   '/api/public/ged-share': typeof ApiPublicGedShareRoute
   '/_app/documentos/': typeof AppDocumentosIndexRoute
+  '/api/public/portal/notificacoes': typeof ApiPublicPortalNotificacoesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/api/public/ged-reports'
     | '/api/public/ged-share'
     | '/documentos/'
+    | '/api/public/portal/notificacoes'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/api/public/ged-reports'
     | '/api/public/ged-share'
     | '/documentos'
+    | '/api/public/portal/notificacoes'
   id:
     | '__root__'
     | '/'
@@ -225,6 +237,7 @@ export interface FileRouteTypes {
     | '/api/public/ged-reports'
     | '/api/public/ged-share'
     | '/_app/documentos/'
+    | '/api/public/portal/notificacoes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -234,6 +247,7 @@ export interface RootRouteChildren {
   PortalEntrarRoute: typeof PortalEntrarRoute
   ApiPublicGedReportsRoute: typeof ApiPublicGedReportsRoute
   ApiPublicGedShareRoute: typeof ApiPublicGedShareRoute
+  ApiPublicPortalNotificacoesRoute: typeof ApiPublicPortalNotificacoesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -357,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGedShareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/portal/notificacoes': {
+      id: '/api/public/portal/notificacoes'
+      path: '/api/public/portal/notificacoes'
+      fullPath: '/api/public/portal/notificacoes'
+      preLoaderRoute: typeof ApiPublicPortalNotificacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -397,6 +418,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalEntrarRoute: PortalEntrarRoute,
   ApiPublicGedReportsRoute: ApiPublicGedReportsRoute,
   ApiPublicGedShareRoute: ApiPublicGedShareRoute,
+  ApiPublicPortalNotificacoesRoute: ApiPublicPortalNotificacoesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

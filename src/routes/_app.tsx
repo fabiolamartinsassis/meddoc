@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { BarraLateralPadrao } from "@/components/BarraLateralPadrao";
 import { AuditoriaNavegacao } from "@/components/acessos/AuditoriaNavegacao";
-import { NotificationBell } from "@/components/app/NotificationBell";
 import { useAuth } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ROLE_LABELS, type PermissionModule } from "@/lib/access";
@@ -154,7 +153,6 @@ function AppLayout() {
         }}
         onSair={signOut}
         versao={__APP_VERSION__}
-        sino={<NotificationBell userId={user.id} />}
       />
       <main className="min-w-0 flex-1 p-6 sm:p-8">
         {blocked ? <p className="text-muted-foreground">Acesso restrito.</p> : <Outlet />}
