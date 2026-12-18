@@ -129,13 +129,17 @@ export function BarraLateralPadrao({
         <Link
           to={inicio as never}
           className="flex flex-col items-center gap-1"
-          aria-label={`${sigla} · ${nome}`}
+          aria-label={`Pharmédice · ${sigla} · ${nome}`}
         >
-          <img src={SIMBOLO} alt="" className={recolhida ? "w-10" : "w-12"} />
+          <img src={SIMBOLO} alt="" className={recolhida ? "w-10" : "w-14"} />
           {!recolhida && (
             <>
-              <span className="text-[22px] font-semibold leading-none tracking-wide">{sigla}</span>
-              <span className="text-center text-xs text-[#8FA3C4]">{nome}</span>
+              <span className="text-[26px] font-semibold leading-none tracking-[0.2px]">
+                Pharmédice
+              </span>
+              <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#7DB7F0]">
+                {sigla}
+              </span>
             </>
           )}
         </Link>
