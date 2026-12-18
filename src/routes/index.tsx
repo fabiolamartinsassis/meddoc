@@ -1,10 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
-import { URL_PORTAL } from "@/lib/portal-sso";
-import { ALLOWED_DOMAIN } from "@/lib/access";
 import portalLogo from "@/assets/pharmedice-logo-portal.png.asset.json";
 import accessPhoto from "@/assets/meddoc-gestao-documental.png.asset.json";
 
@@ -58,39 +55,6 @@ function LoginPage() {
             <p>
               Plataforma de Gestão de Documentos da Pharmédice
             </p>
-          </section>
-          <section className="signin-panel" aria-labelledby="signin-title">
-            <div className="access-icon">
-              <LockKeyhole size={21} strokeWidth={1.5} />
-            </div>
-            <h2 id="signin-title">Bem-vindo ao MEDDOC</h2>
-            <p>
-              O acesso é feito pelo Portal Pharmédice,
-              <br />
-              com a sua conta corporativa.
-            </p>
-            <a
-              href={URL_PORTAL}
-              target="_top"
-              className="mt-[30px] inline-flex h-11 w-full items-center justify-center rounded-md border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] transition-colors hover:bg-[#F2F2F2]"
-            >
-              Entrar pelo Portal Pharmédice
-            </a>
-            {error && (
-              <p role="alert" className="mt-4 text-sm text-destructive">
-                {error}
-              </p>
-            )}
-            <div className="access-note">
-              <ShieldCheck className="mt-0.5 shrink-0" size={17} />
-              <span>
-                Acesso exclusivo para contas
-                <br />
-                <span className="access-domain">@{ALLOWED_DOMAIN}</span>
-                <br />
-                Sua identidade é validada antes do acesso.
-              </span>
-            </div>
           </section>
         </div>
         <footer className="login-footer">

@@ -12,12 +12,11 @@ export const Route = createFileRoute("/_app")({ component: AppLayout });
 
 // Most specific paths first: the first match decides which permission the page needs.
 const PAGE_MODULE: [string, PermissionModule][] = [
-  ["/acessos", "acessos"],
   ["/documentos/categorias", "ged_admin"], ["/documentos/acessos", "ged_admin"], ["/documentos/configuracoes", "ged_admin"], ["/documentos/retencao", "ged_admin"],
   ["/documentos/relatorios", "ged_relatorios"], ["/documentos/novo", "ged_criar"], ["/documentos", "ged_ver"],
 ];
 
-type NavItem = { to: "/documentos" | "/documentos/biblioteca" | "/documentos/novo" | "/documentos/workflows" | "/documentos/modelos" | "/documentos/categorias" | "/documentos/acessos" | "/documentos/relatorios" | "/documentos/retencao" | "/documentos/configuracoes" | "/acessos"; label: string; icon: LucideIcon; module: PermissionModule; exact?: boolean };
+type NavItem = { to: "/documentos" | "/documentos/biblioteca" | "/documentos/novo" | "/documentos/workflows" | "/documentos/modelos" | "/documentos/categorias" | "/documentos/acessos" | "/documentos/relatorios" | "/documentos/retencao" | "/documentos/configuracoes"; label: string; icon: LucideIcon; module: PermissionModule; exact?: boolean };
 const NAV: { title: string; items: NavItem[] }[] = [
   { title: "Documentos", items: [
     { to: "/documentos", label: "Painel", icon: LayoutDashboard, module: "ged_ver", exact: true },
@@ -30,9 +29,6 @@ const NAV: { title: string; items: NavItem[] }[] = [
     { to: "/documentos/relatorios", label: "Relatórios e auditoria", icon: BarChart3, module: "ged_relatorios" },
     { to: "/documentos/retencao", label: "Retenção e descarte", icon: Archive, module: "ged_admin" },
     { to: "/documentos/configuracoes", label: "Configurações", icon: Settings, module: "ged_admin" },
-  ] },
-  { title: "Administração", items: [
-    { to: "/acessos", label: "Gestão de Acessos", icon: ShieldCheck, module: "acessos" },
   ] },
 ];
 
