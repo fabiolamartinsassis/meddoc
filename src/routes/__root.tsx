@@ -14,6 +14,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { BotaoTema } from "@/components/BotaoTema";
 
 function NotFoundComponent() {
   return (
@@ -107,11 +108,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <HeadContent />
+        {/* Modo claro/escuro salvo: aplicado antes de desenhar, para a tela não piscar. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{window.self===window.top&&localStorage.getItem('pharmedice:tema')==='escuro'&&document.documentElement.classList.add('dark')}catch(e){}",
+          }}
+        />
       </head>
       <body>
+        <BotaoTema />
         {children}
         <Scripts />
       </body>
