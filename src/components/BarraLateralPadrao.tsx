@@ -27,11 +27,15 @@ export type UsuarioBarra = {
 };
 
 const SIMBOLO = "/simbolo-pharmedice.png";
+/** Letra da marca "pharmédice" (Nunito, OFL), servida pela própria plataforma. */
+const FONTE_MARCA =
+  "@font-face{font-family:'Nunito Pharmedice';src:url(/fontes/nunito-latin-700.woff2) format('woff2');font-weight:700;font-display:swap}";
+const MARCA = { fontFamily: "'Nunito Pharmedice', Nunito, ui-rounded, sans-serif", fontWeight: 700 } as const;
 const RECOLHIDA_KEY = "barra-lateral:recolhida";
 
 const itemBase =
-  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#C9D5EA] transition hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DB7F0]";
-const itemAtivo = "!bg-[#3E6FC0] !text-white shadow-[0_6px_18px_-8px_#4E7FC6] font-medium";
+  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#C9D5EA] transition hover:bg-[#3D5377] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DB7F0]";
+const itemAtivo = "!bg-[#3D5377] !text-white font-medium";
 
 function iniciais(nome: string) {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
@@ -96,16 +100,17 @@ export function BarraLateralPadrao({
   return (
     <aside
       aria-label="Barra lateral"
-      className={`${posicao} z-20 shrink-0 flex-col bg-gradient-to-b from-[#14243F] to-[#0F1D35] text-[#E8EEF8] transition-[width] duration-200 motion-reduce:transition-none ${
+      className={`${posicao} z-20 shrink-0 flex-col bg-[#26364D] text-[#E8EEF8] transition-[width] duration-200 motion-reduce:transition-none ${
         recolhida ? "w-[76px] px-2.5 py-5" : "w-64 px-4 py-5"
       }`}
     >
+      <style>{FONTE_MARCA}</style>
       <button
         type="button"
         onClick={alternar}
         aria-label={recolhida ? "Expandir barra lateral" : "Recolher barra lateral"}
         title={recolhida ? "Expandir barra lateral" : "Recolher barra lateral"}
-        className="absolute -right-3.5 top-6 z-40 grid size-7 place-items-center rounded-full border border-[#2A3F66] bg-[#14243F] text-[#C9D5EA] shadow-md transition hover:bg-[#1F3460] hover:text-white"
+        className="absolute -right-3.5 top-6 z-40 grid size-7 place-items-center rounded-full border border-[#3D5377] bg-[#26364D] text-[#C9D5EA] shadow-md transition hover:bg-[#3D5377] hover:text-white"
       >
         {recolhida ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
       </button>
@@ -114,7 +119,7 @@ export function BarraLateralPadrao({
         <img src={SIMBOLO} alt="" className="absolute -bottom-20 -left-16 w-56 opacity-[0.08]" />
       </div>
 
-      <div className="relative flex flex-col items-center gap-1.5">
+      <div className="relative flex flex-col items-start gap-1.5">
         {sino && (
           <div
             className={
@@ -128,19 +133,19 @@ export function BarraLateralPadrao({
         )}
         <Link
           to={inicio as never}
-          className="flex flex-col items-center gap-1"
+          className="flex items-center gap-3"
           aria-label={`Pharmédice · ${sigla} · ${nome}`}
         >
-          <img src={SIMBOLO} alt="" className={recolhida ? "w-10" : "w-14"} />
+          <img src={SIMBOLO} alt="" className={recolhida ? "w-10" : "w-12 shrink-0"} />
           {!recolhida && (
-            <>
-              <span className="text-[26px] font-semibold leading-none tracking-[0.2px]">
-                Pharmédice
+            <span className="flex min-w-0 flex-col">
+              <span style={MARCA} className="text-[27px] leading-none text-[#E3D9CD]">
+                pharmédice
               </span>
-              <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#7DB7F0]">
+              <span className="mt-1.5 pl-0.5 text-xs font-semibold uppercase tracking-[0.3em] text-[#4E7FC6]">
                 {sigla}
               </span>
-            </>
+            </span>
           )}
         </Link>
       </div>
@@ -159,7 +164,7 @@ export function BarraLateralPadrao({
                   {g.titulo}
                 </p>
               )}
-              {g.titulo && recolhida && i > 0 && <hr className="mx-2 border-[#22355A]" />}
+              {g.titulo && recolhida && i > 0 && <hr className="mx-2 border-[#3A4B66]" />}
               {g.itens.map((item) => {
                 const Icone = item.icone;
                 return (
@@ -197,7 +202,7 @@ export function BarraLateralPadrao({
         {extra && !recolhida && <div className="px-1">{extra}</div>}
       </nav>
 
-      <div className="relative mt-3 border-t border-[#22355A] pt-4">
+      <div className="relative mt-3 border-t border-[#3A4B66] pt-4">
         <div
           className={`flex min-w-0 items-center gap-3 ${recolhida ? "justify-center" : ""}`}
           title={dica([usuario.nome, usuario.perfil].filter(Boolean).join(" · "))}
